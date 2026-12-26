@@ -11,10 +11,11 @@
 - **バックアップ / 移行**: 平文・暗号化JSONバックアップ、Netscape形式HTMLの入出力
 - **非表示・自動消去**: パスワード／パスキーでプライベートビューをロック、期限付きアイテムに対応
 - **共有機能**: 元URL共有、QRコード表示、QRのPNG画像保存（短縮URLは独自ドメイン向け上級オプション）
-- **PC拡張 / Androidクライアント**: ブラウザ拡張とAndroid共有クライアントから `#save?` で自動保存
+- **PC拡張 / Androidクライアント**: Chrome / Edge / Firefox向けブラウザ拡張とAndroid共有クライアントから `#save?` で自動保存
 - **PWA**: インストール可能、オフライン起動、Android共有ターゲット対応
 - **テーマ**: デフォルト／ダーク／ライト／完全な黒、専用カラーピッカー、端末カラー（Material You）対応
 - **デザイン資産**: 廃止したスペシャルテーマ5種を `themes/` にアーカイブ
+- **ドキュメント**: 日本語README / 英語README（`README.en.md`）を同梱
 
 ## 公開URL
 
@@ -26,8 +27,10 @@
   - Package: `dev.neonmark.client`
   - 署名証明書 SHA-256: `29:CF:75:4D:75:B7:86:6C:FD:78:0D:11:5C:2E:08:A3:78:76:C6:E4:4E:DA:C7:91:1D:FF:82:26:B9:3D:7D:C8`
   - APK SHA-256: `ca06c3e218f79d2665cb9c6c52ee08c0b14adf9c8f456f3037a029c1cf68689c`
-- **BABEL NEST Extension v1.5.0**: `releases/babel-nest-extension-1.5.0.zip`
-  - SHA-256: `91fa57f67d7a4ae307caa846820df8db0a9cebda6dfc43bf3a82d548786ca01d`
+- **BABEL NEST Extension v1.6.0（Chrome / Edge）**: `releases/babel-nest-extension-1.6.0.zip`
+  - SHA-256: `214c45c5b34017f602edaa160bb69dfeae67dcce58292f2fa8a5f6e2b2141af5`
+- **BABEL NEST Extension v1.6.0（Firefox 140+）**: `releases/babel-nest-extension-firefox-1.6.0.zip`
+  - SHA-256: `8a93903af3a419582cd4c3deb8dc2603f2696e70e069f66c00fd529ee57ec5bd`
 
 ## セキュリティ
 
@@ -42,7 +45,7 @@
 - Worker / Durable Objectテスト: 12 passed
 - E2E: 62 checks passed
 - `npm audit`: 0 vulnerabilities
-- バンドル: 513,735 B / 520,000 B（JS + Wasm + Service Worker）
+- バンドル: 513,921 B / 520,000 B（JS + Wasm + Service Worker）
 
 ## クレジット
 

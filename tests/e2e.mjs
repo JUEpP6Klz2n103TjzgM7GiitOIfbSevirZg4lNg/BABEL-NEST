@@ -1253,6 +1253,8 @@ async function testPhase4(browser) {
     assert(!(await page.locator('[data-testid="settings-overlay"]').innerText()).includes('拡張クライアント'), 'Android-only extension-client hint is hidden on PC');
     assertEqual(await page.locator('[data-testid="download-extension"]').count(), 1, 'PC settings offers extension download');
     assert((await page.locator('[data-testid="download-extension"]').getAttribute('href')).includes('babel-nest-extension.zip'), 'extension download points to ZIP');
+    assertEqual(await page.locator('[data-testid="download-extension-firefox"]').count(), 1, 'PC settings offers Firefox extension download');
+    assert((await page.locator('[data-testid="download-extension-firefox"]').getAttribute('href')).includes('babel-nest-extension-firefox.zip'), 'Firefox extension download points to ZIP');
 
     await page.click('[data-testid="theme-default"]');
     await page.emulateMedia({ colorScheme: 'light' });

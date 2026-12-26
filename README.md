@@ -1,5 +1,7 @@
 # BABEL NEST
 
+[日本語](README.md) | [English](README.en.md)
+
 ローカルファーストのブックマーク＆リーディングリスト PWA。
 **Rust → Wasm** の業務コア、**IndexedDB** 永続化、**Yjs CRDT** を土台に、**Cloudflare Durable Object を使った E2E 暗号化リアルタイム同期＋オフライン更新ログ**、**ワンタイム招待＋OTP ペアリング**、**バックアップ / ブラウザ移行**、**URL共有（短縮URLは独自ドメイン向け上級オプション）**、**PC拡張 / Android共有ターゲットからの追加**、**非表示アイテム**、**テーマ / アクセントカラー**をまとめています。
 
@@ -19,7 +21,7 @@
 - **バックアップ / 移行**: 平文・暗号化JSONバックアップ、Netscape形式HTMLのインポート／エクスポート
 - **非表示・自動消去**: パスワード／パスキーによるプライベートビューのロック、期限付きアイテムの自動消去
 - **共有機能**: 元URLの共有、QRコード表示、QRのPNG画像保存（短縮URLは独自ドメイン向け上級オプション）
-- **PC拡張 / Androidクライアント**: ブラウザ拡張ポップアップおよびAndroid共有クライアントから `#save?` で自動保存
+- **PC拡張 / Androidクライアント**: Chrome / Edge / Firefox向けブラウザ拡張ポップアップおよびAndroid共有クライアントから `#save?` で自動保存
 - **PWA**: インストール可能、Service Workerによるオフライン起動、Android共有ターゲット対応
 - **テーマ / アクセントカラー**: デフォルト／ダーク／ライト／完全な黒、カラーピッカー、端末カラー（Material You）対応
 
@@ -27,7 +29,8 @@
 
 - **PWA**: https://neonmark.0146828345034550217931361949287.workers.dev
 - **Android拡張クライアント**: `releases/babel-nest-client-2.5.0.apk`（PWA設定画面からもダウンロード可能）
-- **ブラウザ拡張（Chrome / Edge）**: `releases/babel-nest-extension-1.5.0.zip`
+- **ブラウザ拡張（Chrome / Edge）**: `releases/babel-nest-extension-1.6.0.zip`
+- **ブラウザ拡張（Firefox 140+）**: `releases/babel-nest-extension-firefox-1.6.0.zip`
 - **テーマ保管庫**: [`themes/README.md`](themes/README.md)（廃止したスペシャルテーマのデザイン資産）
 - **リリースノート**: [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
 
@@ -64,7 +67,7 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 | ブラウザ移行 | ブラウザの Netscape ブックマーク HTML を取り込み／BABEL NEST から同形式を書き出し |
 | 外観 | デフォルト（端末設定に追従）/ ダーク / ライト / 完全な黒、アクセントカラーはプリセット＋専用カラーピッカー＋端末カラー（Material You対応） |
 | 共有 | 各ブックマーク・リーディングの共有アイコンから、通常は元のURLをそのまま共有（Web Share API またはクリップボード）。独自ドメインで上級オプションを有効にした場合のみ、`/{instance_id}/s/{code}` の短縮URLを発行 |
-| PCから追加 | Chrome / Edge の拡張機能ポップアップから、現在のページをブックマーク／リーディングへ追加。`#add?` ディープリンクでアプリの追加フォームへ引き渡す |
+| PCから追加 | Chrome / Edge / Firefox の拡張機能ポップアップから、現在のページをブックマーク／リーディングへ追加。`#add?` ディープリンクでアプリの追加フォームへ引き渡す |
 | スマホから追加（Android） | インストール済みPWAを共有先に登録（Web Share Target）。共有メニューから開くと追加フォームへ URL・タイトルが入る。POSTはService Workerが端末内で処理 |
 | リンクの開き方 | Android ではリンクの `href` 自体を `intent://` にし、統合Androidクライアント **BABEL NEST拡張クライアント** 経由で Android の既定ブラウザへ渡す。設定は「デフォルトのブラウザ（既定）/ アプリ内」の2択のみ。デスクトップ・iOS は新規タブ |
 
@@ -101,7 +104,7 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
   - デスクトップ: 最大1120px、行操作を右側に配置。
   - スマホ: ヘッダー46px、URL欄と追加ボタンを同じ行、タイトル/タグを2列、タグ候補は横スクロール、行操作は折り返し、セーフエリア対応。
 - **PWA起動モード**: 互換性と安定起動を優先し `display_override: ["standalone", "minimal-ui"]`。モバイルPWAの起動不能を避けるためフルスクリーン固定は行いません。Android WebAPKのジェスチャーバー裏は manifest の `background_color` を参照するため、`theme_color` とあわせて `#000000` に統一しています。
-- **設定のダウンロード**: Androidでは「Android拡張クライアント」のAPKと検証情報、PCでは「BABEL NEST Extension」のZIPを設定画面からダウンロード可能。
+- **設定のダウンロード**: Androidでは「Android拡張クライアント」のAPKと検証情報、PCでは「BABEL NEST Extension」のChrome / Edge用・Firefox用ZIPを設定画面からダウンロード可能。
 - **設定UIの刷新**: 設定をカード型セクション、丸みのあるセグメント切替、アクセントリング付きカラースウォッチに刷新。スマホではフルスクリーンシート表示にして余白・タップ領域を改善。
 - **通知**: シンプルなドット＋メッセージのトースト。ライトテーマでも視認性を維持。
 - **モバイル再読み込み**: `history.scrollRestoration = "manual"` と起動完了後の `scrollTo(0, 0)` により、リロード時に保存スクロール位置で固定ヘッダー下へ統計・タブが潜り込む問題を解消。
@@ -295,7 +298,8 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 
 ### 11. クイック追加（PC拡張 / Android共有ターゲット）
 
-- **PC拡張「BABEL NEST Extension」（Chrome / Edge・Manifest V3）**: `extension/` に同梱。ビルド不要で「パッケージ化されていない拡張機能を読み込む」からそのまま使えます（配布用ZIP: `releases/babel-nest-extension-1.5.0.zip`）。
+- **PC拡張「BABEL NEST Extension」（Chrome / Edge / Firefox・Manifest V3）**: Chrome / Edge用は `extension/`、Firefox 140+用は `extension-firefox/` に同梱。ビルド不要で、Chrome / Edgeは「パッケージ化されていない拡張機能を読み込む」、Firefoxは `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」からそのまま使えます（配布用ZIP: `releases/babel-nest-extension-1.6.0.zip` / `releases/babel-nest-extension-firefox-1.6.0.zip`）。
+  - `popup.js` は `browser` / `chrome` 両APIに対応し、Firefoxでは `permissions.request()` をユーザー操作から直接呼び出すよう調整しています。Firefox版は `browser_specific_settings.gecko.data_collection_permissions.required = ["none"]` を宣言（データ収集なし）し、AMO署名用の拡張IDを含みます。
   - ツールバーの拡張アイコンを押すと、現在のタブのURL・タイトルを取得し、タグと保存先（ブックマーク／リーディング）を選んで「BABEL NESTに追加」。
   - 追加時は**非表示のバックグラウンドタブ**で BABEL NEST に `#save?...` を渡して保存し、完了後にそのタブを閉じます。アプリのページには移動せず、ポップアップに「保存しました」と表示。既存の同期経路で他端末へ反映。
   - タグはカンマ `,`・読点 `、`・全角カンマ `，` 区切りに対応。全角英数字はNFKC正規化して半角小文字へ統一するため、全角入力でも既存タグ（半角）と一致します。BABEL NEST の既存タグをチップ表示し、クリックで追加/解除できます（バックグラウンドで取得・キャッシュ）。
@@ -518,13 +522,13 @@ URL 正規化、危険・不正 URL 拒否、タグ正規化、タイトル生�
 
 | ファイル | 生サイズ |
 | --- | ---: |
-| `assets/index-*.js`（アプリ + Svelte + Yjs + QR + 同期/招待/バックアップ/プライバシー/設定/共有/QR/カラーピッカー/共有ターゲット） | 344,842 B |
+| `assets/index-*.js`（アプリ + Svelte + Yjs + QR + 同期/招待/バックアップ/プライバシー/設定/共有/QR/カラーピッカー/共有ターゲット） | 345,028 B |
 | `assets/neonmark_core_bg-*.wasm`（Rust コア、wasm-opt -Oz 済み） | 166,332 B |
-| **JS + Wasm 合計** | **511,174 B** |
+| **JS + Wasm 合計** | **511,360 B** |
 | Service Worker（カスタム `sw.js`、共有ターゲット処理込み） | 2,561 B |
-| **SW 込み合計** | **513,735 B** |
+| **SW 込み合計** | **513,921 B** |
 
-> Workbox ランタイム（約 17 KB）を廃止し、`vite-plugin-pwa` の `injectManifest` で自作の最小 Service Worker（`src/sw.js`）に precache マニフェストを注入しています。precache は重複を除いた 12 エントリ。予算上限まで残り 6,265 B のため、機能追加時は必ず Budget チェックを確認してください。
+> Workbox ランタイム（約 17 KB）を廃止し、`vite-plugin-pwa` の `injectManifest` で自作の最小 Service Worker（`src/sw.js`）に precache マニフェストを注入しています。precache は重複を除いた 12 エントリ。予算上限まで残り 6,079 B のため、機能追加時は必ず Budget チェックを確認してください。
 
 ---
 
@@ -543,7 +547,7 @@ URL 正規化、危険・不正 URL 拒否、タグ正規化、タイトル生�
 - **データの所在**: IndexedDB / localStorage はオリジン単位。サイトデータ消去で失われます。設定画面から平文/暗号化 JSON バックアップの書き出し・復元、ブラウザ HTML との相互移行が可能です。同期そのもののバックアップはありません。
 - **配信パス**: manifest / Worker はルート（`/`）前提。サブパス配信は `vite.config.ts` の `base` や Worker ルーティング変更が必要です。
 - **iOS / PWA**: `beforeinstallprompt` は使えないため共有メニュー案内を表示。**iOS SafariはWeb Share Target非対応**のため共有メニューへの追加は不可。Service Worker は Vite dev では登録されません。`autoUpdate` のため新バージョンは次回読み込みで反映されます。
-- **PC拡張の配布**: `extension/` はChrome / Edgeの読み込み済み拡張として利用できます。Chrome Web Storeへの公開は未実施で、公開には開発者アカウントと審査が必要です。Firefoxは共通コードで動作する想定ですが、Chrome / Edgeを主対象としています。
+- **PC拡張の配布**: Chrome / Edge版は `extension/`、Firefox 140+版は `extension-firefox/` を読み込み済み／一時アドオンとして利用できます。ストア公開は未実施で、公開には開発者アカウントと審査が必要です。Firefoxで恒久的にインストールするにはAMOでの署名が必要です。
 - **カメラ**: `getUserMedia` は HTTPS または localhost でのみ動作。使えない場合は招待リンクをコピー＆ペーストして OTP を入力できます。
 - **Wasm 再ビルド**: wasm-pack 同梱の古い wasm-opt は Rust 1.100 の bulk-memory 命令に非対応のため、`Cargo.toml` で `wasm-opt = false`、代わりに npm 版 `wasm-opt -Oz`（devDependency）を `scripts/optimize-wasm.mjs` で実行しています。`strip = true` による `target_features` 警告は出ますが動作に影響ありません。npm 版 `wasm-opt` のネイティブバイナリは環境により `@wasm-opt/linux-x64` 等の追加が必要です。
 
@@ -576,6 +580,7 @@ babel-nest/
 │   └── components/             # Header(topbar), StatsBar, Bookmark/Reading panels, Add forms, ViewToggle, SyncOverlay, SettingsOverlay, PrivateAccessBar, TagSuggest, Scanner, QrCode, Toast
 ├── extension-client/           # Android統合クライアント（dev.neonmark.client、リンク転送＋共有保存ダイアログ＋非表示/自動消去）
 ├── extension/                  # BABEL NEST Extension（Chrome / Edge用 Manifest V3 保存拡張、非表示/自動消去対応）
+├── extension-firefox/          # BABEL NEST Extension for Firefox（Firefox 140+用 Manifest V3、共通ポップアップUI）
 ├── releases/                   # ビルド済みAPK（BABEL NEST拡張クライアント）/ 拡張ZIP / 検証情報
 ├── themes/                     # 廃止したスペシャルテーマの保管庫（テーマ別CSS/JSON/プレビュー画像、ビルド対象外）
 ├── public/_headers             # CSP / Permissions-Policy 等（Workers Static Assets が適用）

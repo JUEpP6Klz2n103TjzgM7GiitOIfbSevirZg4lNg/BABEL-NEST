@@ -1,11 +1,20 @@
 {
   "manifest_version": 3,
   "name": "BABEL NEST Extension",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "開いているページをBABEL NESTのブックマークまたはリーディングリストへ追加します。",
-  "permissions": ["activeTab", "storage", "scripting"],
-  "host_permissions": ["https://neonmark.0146828345034550217931361949287.workers.dev/*"],
-  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://neonmark.0146828345034550217931361949287.workers.dev/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
   "action": {
     "default_title": "BABEL NEST Extension",
     "default_popup": "popup.html",

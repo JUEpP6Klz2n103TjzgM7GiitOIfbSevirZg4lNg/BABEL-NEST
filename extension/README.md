@@ -32,3 +32,7 @@
 - 共有する URL・タイトル・タグは `#save?` / `#tags` のフラグメントで渡され、サーバーには送られません（処理後に URL から消去されます）
 - 既定の接続先: `https://neonmark.0146828345034550217931361949287.workers.dev`
 - 独自ドメインで運用している場合は、ポップアップ下部の「接続先設定」で変更してください
+
+## Firefox版
+
+Firefox向け（Manifest V3 / Firefox 140+）は `extension-firefox/` に同梱しています。詳しい読み込み手順は `extension-firefox/README.md` を参照してください。

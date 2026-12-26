@@ -595,9 +595,10 @@
       {#if !isMobile}
         <section class="settings-section" aria-labelledby="settings-extension">
           <h3 id="settings-extension">BABEL NEST Extension</h3>
-          <p class="hint">Chrome / Edge用の保存拡張（ZIP）です。</p>
+          <p class="hint">Chrome / Edge / Firefox用の保存拡張（ZIP）です。</p>
           <div class="download-row">
             <a class="btn btn-sm btn-primary" href="/downloads/babel-nest-extension.zip" download data-testid="download-extension">拡張機能をダウンロード</a>
+            <a class="btn btn-sm" href="/downloads/babel-nest-extension-firefox.zip" download data-testid="download-extension-firefox">Firefox用をダウンロード</a>
           </div>
         </section>
       {/if}

@@ -129,10 +129,15 @@ async function refreshTags(force) {
 async function ensurePermission(base) {
   const origin = `${new URL(base).origin}/*`;
   try {
-    if (await api.permissions.contains({ origins: [origin] })) return true;
+    // Firefox requires permissions.request() to run directly from the user gesture.
+    // When the origin is already granted this resolves true without a prompt.
     return await api.permissions.request({ origins: [origin] });
   } catch {
-    return false;
+    try {
+      return await api.permissions.contains({ origins: [origin] });
+    } catch {
+      return false;
+    }
   }
 }
 
