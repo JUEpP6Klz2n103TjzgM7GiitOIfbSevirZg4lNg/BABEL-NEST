@@ -6,6 +6,31 @@
 > **作成・実装について**  
 > 本プロジェクト（ソースコード、UI、テスト、ドキュメント、テーマ保管庫）は、**opencode go** のモデル **`deepseek v4.1.flash 1214`** によって作成・実装されました。
 
+## 概要
+
+**BABEL NEST** は、Rust/Wasmコアと IndexedDB、Yjs CRDT で動くローカルファーストのブックマーク＆リーディングリスト PWA です。Cloudflare Durable Object を使った E2EE 同期、ワンタイム招待＋OTP、オフライン編集、暗号化バックアップ、非表示・期限付きアイテム、QR共有、PC拡張およびAndroid共有クライアントを備えています。
+
+### 主な特徴
+
+- **ローカルファースト**: ブックマークとリーディングリストを端末内の IndexedDB に保存。オフラインでも起動・編集可能
+- **E2EEリアルタイム同期**: 同期内容は端末内で AES-GCM 暗号化し、Cloudflare Durable Object 経由で端末間同期
+- **ワンタイム招待＋OTP**: 使い捨ての招待リンクと6桁の番号で新しい端末を追加
+- **オフライン更新キュー**: オフライン中の変更は IndexedDB に保存し、オンライン復帰・再起動時に自動送信
+- **バックアップ / 移行**: 平文・暗号化JSONバックアップ、Netscape形式HTMLのインポート／エクスポート
+- **非表示・自動消去**: パスワード／パスキーによるプライベートビューのロック、期限付きアイテムの自動消去
+- **共有機能**: 元URLの共有、QRコード表示、QRのPNG画像保存（短縮URLは独自ドメイン向け上級オプション）
+- **PC拡張 / Androidクライアント**: ブラウザ拡張ポップアップおよびAndroid共有クライアントから `#save?` で自動保存
+- **PWA**: インストール可能、Service Workerによるオフライン起動、Android共有ターゲット対応
+- **テーマ / アクセントカラー**: デフォルト／ダーク／ライト／完全な黒、カラーピッカー、端末カラー（Material You）対応
+
+### 公開URL・配布物
+
+- **PWA**: https://neonmark.0146828345034550217931361949287.workers.dev
+- **Android拡張クライアント**: `releases/babel-nest-client-2.5.0.apk`（PWA設定画面からもダウンロード可能）
+- **ブラウザ拡張（Chrome / Edge）**: `releases/babel-nest-extension-1.5.0.zip`
+- **テーマ保管庫**: [`themes/README.md`](themes/README.md)（廃止したスペシャルテーマのデザイン資産）
+- **リリースノート**: [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
+
 ```
 BABEL NEST v1.0.0 // CLOUDFLARE WORKER + STATIC ASSETS + DURABLE OBJECT + KV
 E2EE AES-GCM / ONE-TIME INVITE + OTP / REAL-TIME LONG-POLL / OFFLINE REPLAY
