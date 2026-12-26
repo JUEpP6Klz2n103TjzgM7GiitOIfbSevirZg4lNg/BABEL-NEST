@@ -1,5 +1,6 @@
 import { mergeUpdates } from 'yjs';
 import { loadPendingUpdates, savePendingUpdates } from './db';
+import { t } from './i18n.svelte';
 import {
   claimInvite,
   createInviteBundle,
@@ -181,7 +182,7 @@ export class SyncManager {
     window.addEventListener('offline', () => {
       if (this.record && this.status !== 'error') {
         this.status = 'offline';
-        this.errorMessage = 'オフラインです。復帰時に自動同期します。';
+        this.errorMessage = t('k85');
       }
     });
     document.addEventListener('visibilitychange', () => {
@@ -612,19 +613,19 @@ export class SyncManager {
       this.status = 'error';
       this.errorMessage =
         error.code === 'SYNC_FULL'
-          ? '同期ログの上限です。解除して再設定してください。'
+          ? t('k216')
           : error.code === 'SYNC_DECRYPT'
-            ? '同期データを復号できませんでした。'
+            ? t('k213')
             : error.code === 'SYNC_TOO_LARGE' || error.code === 'SYNC_REJECTED'
-              ? 'データが大きすぎるか拒否されました。'
-              : '同期キーが無効か利用できません。解除して再設定してください。';
+              ? t('k128')
+              : t('k209');
       this.stopLoop();
       return;
     }
     this.status = 'offline';
     this.errorMessage =
       navigator.onLine === false
-        ? 'オフラインです。復帰時に自動同期します。'
-        : 'サーバーに接続できません。再試行中です。';
+        ? t('k85')
+        : t('k108');
   }
 }

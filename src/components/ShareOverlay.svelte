@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   import { onMount } from 'svelte';
   import { app } from '../lib/store.svelte';
   import { copyUrl, nativeShare, resolveShareUrl } from '../lib/shortlink';
@@ -31,19 +32,19 @@
   async function share(): Promise<void> {
     tap();
     const result = await nativeShare(shareUrl);
-    if (result === 'copied') notice = 'URLをコピーしました。';
-    else if (result === 'failed') notice = '共有できませんでした。';
+    if (result === 'copied') notice = t('k39');
+    else if (result === 'failed') notice = t('k194');
   }
 
   async function copy(): Promise<void> {
     tap();
-    notice = (await copyUrl(shareUrl)) ? 'URLをコピーしました。' : 'コピーできませんでした。';
+    notice = (await copyUrl(shareUrl)) ? t('k39') : t('k107');
   }
 
   function savePng(): void {
     tap();
     downloadQrPng(shareUrl, 'babel-nest-qr.png');
-    notice = 'QR画像を保存しました。';
+    notice = t('k37');
   }
 </script>
 
@@ -54,21 +55,21 @@
     if (event.target === event.currentTarget) app.closeShare();
   }}
 >
-  <div class="share-dialog" role="dialog" aria-modal="true" aria-label="共有" data-testid="share-dialog">
+  <div class="share-dialog" role="dialog" aria-modal="true" aria-label={t('k192')} data-testid="share-dialog">
     <header class="share-head">
       <div>
-        <span class="eyebrow">共有</span>
+        <span class="eyebrow">{t('k192')}</span>
         <strong>{target.title}</strong>
       </div>
-      <button class="share-close" type="button" onclick={() => { tap(); app.closeShare(); }} aria-label="共有を閉じる" data-testid="share-close">×</button>
+      <button class="share-close" type="button" onclick={() => { tap(); app.closeShare(); }} aria-label={t('k195')} data-testid="share-close">×</button>
     </header>
     <QrCode text={shareUrl} testid="share-qr" />
     <p class="share-url" data-testid="share-url">{shareUrl}</p>
     {#if notice}<p class="share-notice" role="status">{notice}</p>{/if}
     <div class="share-actions">
-      <button class="btn btn-sm btn-primary" type="button" onclick={() => void share()} data-testid="share-native">共有</button>
-      <button class="btn btn-sm" type="button" onclick={() => void copy()} data-testid="share-copy">コピー</button>
-      <button class="btn btn-sm" type="button" onclick={savePng} data-testid="share-save-png">画像保存</button>
+      <button class="btn btn-sm btn-primary" type="button" onclick={() => void share()} data-testid="share-native">{t('k192')}</button>
+      <button class="btn btn-sm" type="button" onclick={() => void copy()} data-testid="share-copy">{t('k103')}</button>
+      <button class="btn btn-sm" type="button" onclick={savePng} data-testid="share-save-png">{t('k267')}</button>
     </div>
   </div>
 </div>

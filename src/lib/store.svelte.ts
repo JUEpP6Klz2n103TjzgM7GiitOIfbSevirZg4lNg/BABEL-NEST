@@ -5,6 +5,7 @@ import { loadDocUpdate, loadSyncCursor, saveDocUpdate, saveSyncCursor, wipeLocal
 import { coreErrorMessage } from './errors';
 import { newId } from './ids';
 import { REMOTE_ORIGIN } from './origin';
+import { i18n, setLocale, t, type Language } from './i18n.svelte';
 import { SyncManager } from './sync.svelte';
 import { b64url, fromB64url } from './invite';
 import {
@@ -42,6 +43,7 @@ interface StoredSettings {
   accent?: string;
   accentSource?: 'custom' | 'system';
   linkMode?: LinkMode;
+  language?: Language;
   designVersion?: number;
 }
 
@@ -317,12 +319,12 @@ export class AppStore {
       if (this.expiryTimer) clearInterval(this.expiryTimer);
       this.expiryTimer = setInterval(() => this.purgeExpired(), 1000);
       if (!this.storageAvailable) {
-        this.notify('IndexedDBが使えません。このタブ内のみ動作します。', 'error', 5000);
+        this.notify(t('k31'), 'error', 5000);
       }
       // Restore the persistent sync group and start online/offline sync.
       void this.sync.init();
     } catch (error) {
-      this.fatalError = '初期化に失敗しました。再読み込みしてください。';
+      this.fatalError = t('k200');
     }
   }
 
@@ -353,11 +355,11 @@ export class AppStore {
     this.online = navigator.onLine;
     window.addEventListener('online', () => {
       this.online = true;
-      this.notify('オンラインに復帰しました。', 'info');
+      this.notify(t('k87'), 'info');
     });
     window.addEventListener('offline', () => {
       this.online = false;
-      this.notify('オフラインになりました。', 'info');
+      this.notify(t('k86'), 'info');
     });
 
     const standaloneQuery = window.matchMedia('(display-mode: standalone)');
@@ -377,7 +379,7 @@ export class AppStore {
       this.installPrompt = null;
       this.canInstall = false;
       this.standalone = true;
-      this.notify('追加しました。', 'ok');
+      this.notify(t('k302'), 'ok');
     });
     window.addEventListener('pagehide', () => {
       void this.persistNow();
@@ -528,7 +530,7 @@ export class AppStore {
   private mutate(
     action: (core: Core, opId: string, now: number) => string,
   ): MutationResult {
-    if (!this.core) return { ok: false, error: 'コアの初期化が完了していません。' };
+    if (!this.core) return { ok: false, error: t('k102') };
     try {
       const opJson = action(this.core, newId(), Date.now());
       const op = JSON.parse(opJson) as SyncOp;
@@ -590,7 +592,7 @@ export class AppStore {
         this.snapshot = JSON.parse(snapshotJson) as Snapshot;
         this.opCount = this.knownOpIds.size;
       } catch (error) {
-        this.notify('同期データを取り込めませんでした。', 'error');
+        this.notify(t('k212'), 'error');
       }
     });
   }
@@ -619,7 +621,7 @@ export class AppStore {
       if (this.deleteReading(item.id).ok) removed += 1;
     }
     if (removed > 0) {
-      this.notify(`${removed}件を自動消去しました。`, 'info');
+      this.notify(t('k63', { n: removed }), 'info');
     }
   }
 
@@ -730,6 +732,7 @@ export class AppStore {
         if (parsed.linkMode === 'external' || parsed.linkMode === 'in-app') {
           this.linkMode = parsed.linkMode;
         }
+        setLocale(parsed.language === 'en' ? 'en' : 'ja');
         if (parsed.designVersion !== 2) {
           // Migrate the old neon default to the neutral Chromium/Firefox-friendly blue.
           if (this.accent === '#00ff88') this.accent = DEFAULT_ACCENT;
@@ -748,6 +751,7 @@ export class AppStore {
     } catch {
       // defaults stay
     }
+    if (typeof document !== 'undefined') document.documentElement.lang = i18n.lang;
     try {
       const raw = localStorage.getItem(PRIVACY_KEY);
       if (raw) {
@@ -780,6 +784,7 @@ export class AppStore {
           accent: this.accent,
           accentSource: this.accentSource,
           linkMode: this.linkMode,
+          language: i18n.lang,
           designVersion: 2,
         }),
       );
@@ -822,6 +827,11 @@ export class AppStore {
 
   setLinkMode(mode: LinkMode): void {
     this.linkMode = mode;
+    this.saveLocalSettings();
+  }
+
+  setLanguage(language: Language): void {
+    setLocale(language);
     this.saveLocalSettings();
   }
 
@@ -1015,7 +1025,7 @@ export class AppStore {
     } catch (error) {
       if (!silent && this.storageOk) {
         this.storageOk = false;
-        this.notify('保存に失敗しました。容量を確認してください。', 'error', 5000);
+        this.notify(t('k191'), 'error', 5000);
       }
       return false;
     }

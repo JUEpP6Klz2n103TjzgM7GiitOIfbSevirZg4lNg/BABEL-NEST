@@ -2,6 +2,10 @@
 
 Firefox向けの BABEL NEST 保存拡張（Manifest V3、Firefox 140+）です。Chrome / Edge版と同じポップアップUI・保存処理（`#save?` バックグラウンド保存）を使います。
 
+## 言語
+
+ポップアップ下部の「接続先設定」から **日本語 / English** を切り替えられます（Firefoxの拡張ストレージに保存されます）。
+
 ## 一時的に読み込む（開発・お試し）
 
 1. Firefox で `about:debugging#/runtime/this-firefox` を開く

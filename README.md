@@ -24,13 +24,14 @@
 - **PC拡張 / Androidクライアント**: Chrome / Edge / Firefox向けブラウザ拡張ポップアップおよびAndroid共有クライアントから `#save?` で自動保存
 - **PWA**: インストール可能、Service Workerによるオフライン起動、Android共有ターゲット対応
 - **テーマ / アクセントカラー**: デフォルト／ダーク／ライト／完全な黒、カラーピッカー、端末カラー（Material You）対応
+- **言語**: 日本語 / English を設定画面から切り替え（拡張機能ポップアップにも言語切替を搭載）
 
 ### 公開URL・配布物
 
 - **PWA**: https://neonmark.0146828345034550217931361949287.workers.dev
 - **Android拡張クライアント**: `releases/babel-nest-client-2.5.0.apk`（PWA設定画面からもダウンロード可能）
-- **ブラウザ拡張（Chrome / Edge）**: `releases/babel-nest-extension-1.6.0.zip`
-- **ブラウザ拡張（Firefox 140+）**: `releases/babel-nest-extension-firefox-1.6.0.zip`
+- **ブラウザ拡張（Chrome / Edge）**: `releases/babel-nest-extension-1.7.0.zip`
+- **ブラウザ拡張（Firefox 140+）**: `releases/babel-nest-extension-firefox-1.7.0.zip`
 - **テーマ保管庫**: [`themes/README.md`](themes/README.md)（廃止したスペシャルテーマのデザイン資産）
 - **リリースノート**: [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
 
@@ -66,6 +67,7 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 | バックアップ | 平文 JSON / 暗号化 JSON（PBKDF2-SHA256 + AES-GCM、パスワードは自動生成 20 文字 or 任意設定） |
 | ブラウザ移行 | ブラウザの Netscape ブックマーク HTML を取り込み／BABEL NEST から同形式を書き出し |
 | 外観 | デフォルト（端末設定に追従）/ ダーク / ライト / 完全な黒、アクセントカラーはプリセット＋専用カラーピッカー＋端末カラー（Material You対応） |
+| 言語 | 日本語 / English。PWA設定画面およびブラウザ拡張の接続先設定から切り替え、端末に保存 |
 | 共有 | 各ブックマーク・リーディングの共有アイコンから、通常は元のURLをそのまま共有（Web Share API またはクリップボード）。独自ドメインで上級オプションを有効にした場合のみ、`/{instance_id}/s/{code}` の短縮URLを発行 |
 | PCから追加 | Chrome / Edge / Firefox の拡張機能ポップアップから、現在のページをブックマーク／リーディングへ追加。`#add?` ディープリンクでアプリの追加フォームへ引き渡す |
 | スマホから追加（Android） | インストール済みPWAを共有先に登録（Web Share Target）。共有メニューから開くと追加フォームへ URL・タイトルが入る。POSTはService Workerが端末内で処理 |
@@ -280,6 +282,7 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 ### 9. 外観・リンク設定
 
 - テーマ: デフォルト（端末のダーク/ライト設定に追従・変更をリアルタイム反映）/ ダーク / ライト / 完全な黒（OLED 向け `#000`）。CSS 変数で全画面を切替。軽快さを優先し、ブラー系エフェクトは使用しません。
+- 言語: **日本語 / English**。設定画面の「外観」→「言語」で切り替え、`localStorage`（`neonmark.settings.v1.language`）に保存。`<html lang>` と `theme-color` も連動し、英語UIはオフラインでも利用可能（翻訳辞書は `public/locales/ja.json` / `en.json` をService Workerでprecache）。
 - アクセントカラー: 7色プリセット＋**専用カラーピッカー**（色相・鮮やかさ・明るさスライダー、24色パレット、16進入力、プレビュー、モバイルではボトムシート表示）。16進入力は先頭の `#` を固定表示し、6桁の英数字だけを編集するため `#` が消えません（`#` 付きの貼り付けにも対応）。**端末カラー**ボタンは CSS `AccentColor` を読み取り、Material You対応環境では端末のアクセントカラーに追従。
 - 設定は localStorage に保存され、ヘッダーの `[ SET ]` から変更。
 - リンクの開き方（Android）:
@@ -298,7 +301,7 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 
 ### 11. クイック追加（PC拡張 / Android共有ターゲット）
 
-- **PC拡張「BABEL NEST Extension」（Chrome / Edge / Firefox・Manifest V3）**: Chrome / Edge用は `extension/`、Firefox 140+用は `extension-firefox/` に同梱。ビルド不要で、Chrome / Edgeは「パッケージ化されていない拡張機能を読み込む」、Firefoxは `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」からそのまま使えます（配布用ZIP: `releases/babel-nest-extension-1.6.0.zip` / `releases/babel-nest-extension-firefox-1.6.0.zip`）。
+- **PC拡張「BABEL NEST Extension」（Chrome / Edge / Firefox・Manifest V3）**: Chrome / Edge用は `extension/`、Firefox 140+用は `extension-firefox/` に同梱。ビルド不要で、Chrome / Edgeは「パッケージ化されていない拡張機能を読み込む」、Firefoxは `about:debugging#/runtime/this-firefox` の「一時的なアドオンを読み込む」からそのまま使えます（配布用ZIP: `releases/babel-nest-extension-1.7.0.zip` / `releases/babel-nest-extension-firefox-1.7.0.zip`）。ポップアップ下部の「接続先設定」からUI言語（日本語 / English）を切り替えられ、設定は拡張ストレージに保存されます。
   - `popup.js` は `browser` / `chrome` 両APIに対応し、Firefoxでは `permissions.request()` をユーザー操作から直接呼び出すよう調整しています。Firefox版は `browser_specific_settings.gecko.data_collection_permissions.required = ["none"]` を宣言（データ収集なし）し、AMO署名用の拡張IDを含みます。
   - ツールバーの拡張アイコンを押すと、現在のタブのURL・タイトルを取得し、タグと保存先（ブックマーク／リーディング）を選んで「BABEL NESTに追加」。
   - 追加時は**非表示のバックグラウンドタブ**で BABEL NEST に `#save?...` を渡して保存し、完了後にそのタブを閉じます。アプリのページには移動せず、ポップアップに「保存しました」と表示。既存の同期経路で他端末へ反映。
@@ -377,7 +380,7 @@ dev.neonmark.client
 8. **再参加**: 解除した端末は、既存端末が新しく発行したワンタイム招待＋OTP で再参加すると、サーバー上の履歴と解除中のローカル編集がマージされます。
 9. **非表示 / プライベート**: 追加フォームの「タイトル・タグ・オプション」内にある非表示チェック、または各行の「非表示」から設定。一覧の「非表示」ボタンから非表示ビューを表示。設定でパスワード・パスキー、タグの非表示を任意設定可能。`自動消去` を選ぶと期限後に通常表示・非表示を問わず削除。
 10. **設定 / バックアップ / 移行** (ヘッダーの `[ SET ]` またはサイドバー):
-   - 外観: デフォルト（端末設定）/ ダーク / ライト / 完全な黒、アクセントカラー（プリセット＋専用カラーピッカー＋端末カラー）。
+   - 外観: 言語（日本語 / English）、デフォルト（端末設定）/ ダーク / ライト / 完全な黒、アクセントカラー（プリセット＋専用カラーピッカー＋端末カラー）。
    - リンクの開き方: Android は Intent の `href`、BABEL NEST拡張クライアント経由で既定ブラウザへ。設定はデフォルトのブラウザ／アプリ内の2択。拡張クライアント未導入時は従来のアプリ内表示にフォールバック。デスクトップ・iOS は新規タブ。
    - バックアップ: 平文 / 暗号化 JSON の書き出し、読み込み（追加マージ、重複 URL スキップ）。暗号化は自動生成 or 任意パスワード。
    - ブラウザ移行: ブックマーク HTML のインポート / エクスポート。
@@ -493,9 +496,9 @@ URL 正規化、危険・不正 URL 拒否、タグ正規化、タイトル生�
   - **オフラインアウトボックス**: オフライン中に追加 → 送信待ち 1 件でアプリを閉じる → オンラインで再起動すると自動送信され、後から開いた他端末に反映
   - **明示的解除**: 1 回目のクリックでは `data-armed=true` になるだけで解除されず、2 回目で解除。解除後はローカル編集が相手へ送られず、リロードしても未設定のまま。ローカルデータは保持
   - **再参加**: 既存端末が新しいワンタイム招待を発行 → 解除端末がリンク＋OTP で再参加 → サーバーログと解除中のローカル編集がマージされ双方 10 ブックマークで収束
-- **Phase 3 / セキュリティヘッダー**: CSP（`wasm-unsafe-eval` のみ・`unsafe-eval` なし）、Permissions-Policy（カメラのみ許可）、Referrer-Policy、X-Frame-Options、COOP の適用、manifest・アイコン・iOS メタタグ、カスタム Service Worker の制御と precache（12 エントリ、wasm/html/css/js/icons）、モバイル表示、オフライン再読み込み、オフライン中の追加
+- **Phase 3 / セキュリティヘッダー**: CSP（`wasm-unsafe-eval` のみ・`unsafe-eval` なし）、Permissions-Policy（カメラのみ許可）、Referrer-Policy、X-Frame-Options、COOP の適用、manifest・アイコン・iOS メタタグ、カスタム Service Worker の制御と precache（14 エントリ、wasm/html/css/js/icons/locales）、モバイル表示、オフライン再読み込み、オフライン中の追加
 - **Phase 4（設定・プライバシー・バックアップ・移行）**:
-  - デフォルト（端末のライト/ダーク変更に追従）/ ライト / ダーク / 完全な黒テーマ、専用カラーピッカー＋端末カラー、リロード後の永続化
+  - デフォルト（端末のライト/ダーク変更に追従）/ ライト / ダーク / 完全な黒テーマ、言語（日本語 / English）切替と永続化、専用カラーピッカー＋端末カラー、リロード後の永続化
   - PWA 判定（standalone）でリンク既定 `_blank` → 設定で `_self` → `_blank` に戻せること、通常ブラウザでは常に `_blank` であること
   - Android UA の PWA で **BABEL NEST拡張クライアント経由**（`scheme=neonmark-open;package=dev.neonmark.client;` + 元URLの `browser_fallback_url`）になり、`target="_self"` でネイティブ渡しされること。ブラウザ選択ドロップダウンが無いこと、設定にブラウザ名が出ないこと、Androidのみ補足が出ること、アプリ内モード、PCでAndroid専用補足が出ないこと、通常ブラウザの `_blank` も検証
   - 既存タグのサジェスト流用（ブックマーク→リーディング、リーディング→ブックマーク）、リーディングタグの追加・編集・フィルタ・統計反映
@@ -522,13 +525,13 @@ URL 正規化、危険・不正 URL 拒否、タグ正規化、タイトル生�
 
 | ファイル | 生サイズ |
 | --- | ---: |
-| `assets/index-*.js`（アプリ + Svelte + Yjs + QR + 同期/招待/バックアップ/プライバシー/設定/共有/QR/カラーピッカー/共有ターゲット） | 345,028 B |
+| `assets/index-*.js`（アプリ + Svelte + Yjs + QR + 同期/招待/バックアップ/プライバシー/設定/共有/QR/カラーピッカー/多言語/共有ターゲット） | 344,044 B |
 | `assets/neonmark_core_bg-*.wasm`（Rust コア、wasm-opt -Oz 済み） | 166,332 B |
-| **JS + Wasm 合計** | **511,360 B** |
-| Service Worker（カスタム `sw.js`、共有ターゲット処理込み） | 2,561 B |
-| **SW 込み合計** | **513,921 B** |
+| **JS + Wasm 合計** | **510,376 B** |
+| Service Worker（カスタム `sw.js`、共有ターゲット処理・precacheマニフェスト込み） | 2,705 B |
+| **SW 込み合計** | **513,081 B** |
 
-> Workbox ランタイム（約 17 KB）を廃止し、`vite-plugin-pwa` の `injectManifest` で自作の最小 Service Worker（`src/sw.js`）に precache マニフェストを注入しています。precache は重複を除いた 12 エントリ。予算上限まで残り 6,079 B のため、機能追加時は必ず Budget チェックを確認してください。
+> Workbox ランタイム（約 17 KB）を廃止し、`vite-plugin-pwa` の `injectManifest` で自作の最小 Service Worker（`src/sw.js`）に precache マニフェストを注入しています。precache は重複を除いた 14 エントリ（日英の翻訳JSONを含む）。予算上限まで残り 6,919 B のため、機能追加時は必ず Budget チェックを確認してください。
 
 ---
 

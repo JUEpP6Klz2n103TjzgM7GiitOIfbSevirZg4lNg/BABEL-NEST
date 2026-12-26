@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from '../lib/store.svelte';
+  import { t } from '../lib/i18n.svelte';
 
   const stats = $derived(app.visibleStats);
 
@@ -8,21 +9,21 @@
   }
 </script>
 
-<section class="stats" aria-label="ライブラリ統計">
+<section class="stats" aria-label={t('k168')}>
   <div class="stat stat-accent">
-    <span class="stat-label">ブックマーク</span>
+    <span class="stat-label">{t('k150')}</span>
     <strong class="stat-value" data-testid="stat-bookmarks">{pad(stats.bookmarks)}</strong>
   </div>
   <div class="stat">
-    <span class="stat-label">未読</span>
+    <span class="stat-label">{t('k256')}</span>
     <strong class="stat-value" data-testid="stat-unread">{pad(stats.readingUnread)}</strong>
   </div>
   <div class="stat">
-    <span class="stat-label">読了</span>
+    <span class="stat-label">{t('k297')}</span>
     <strong class="stat-value" data-testid="stat-done">{pad(stats.readingDone)}</strong>
   </div>
   <div class="stat">
-    <span class="stat-label">タグ</span>
+    <span class="stat-label">{t('k111')}</span>
     <strong class="stat-value" data-testid="stat-tags">{pad(stats.tags)}</strong>
   </div>
 </section>

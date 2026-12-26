@@ -14,6 +14,7 @@
 - **PC拡張 / Androidクライアント**: Chrome / Edge / Firefox向けブラウザ拡張とAndroid共有クライアントから `#save?` で自動保存
 - **PWA**: インストール可能、オフライン起動、Android共有ターゲット対応
 - **テーマ**: デフォルト／ダーク／ライト／完全な黒、専用カラーピッカー、端末カラー（Material You）対応
+- **言語**: 日本語 / English を設定画面から切り替え（PWA・Chrome / Edge / Firefox拡張）
 - **デザイン資産**: 廃止したスペシャルテーマ5種を `themes/` にアーカイブ
 - **ドキュメント**: 日本語README / 英語README（`README.en.md`）を同梱
 
@@ -27,10 +28,10 @@
   - Package: `dev.neonmark.client`
   - 署名証明書 SHA-256: `29:CF:75:4D:75:B7:86:6C:FD:78:0D:11:5C:2E:08:A3:78:76:C6:E4:4E:DA:C7:91:1D:FF:82:26:B9:3D:7D:C8`
   - APK SHA-256: `ca06c3e218f79d2665cb9c6c52ee08c0b14adf9c8f456f3037a029c1cf68689c`
-- **BABEL NEST Extension v1.6.0（Chrome / Edge）**: `releases/babel-nest-extension-1.6.0.zip`
-  - SHA-256: `214c45c5b34017f602edaa160bb69dfeae67dcce58292f2fa8a5f6e2b2141af5`
-- **BABEL NEST Extension v1.6.0（Firefox 140+）**: `releases/babel-nest-extension-firefox-1.6.0.zip`
-  - SHA-256: `8a93903af3a419582cd4c3deb8dc2603f2696e70e069f66c00fd529ee57ec5bd`
+- **BABEL NEST Extension v1.7.0（Chrome / Edge）**: `releases/babel-nest-extension-1.7.0.zip`
+  - SHA-256: `3bdc968b6c23e8fa589b06fdcc6b50faadac661cd474d72f84bbe26704cba2a5`
+- **BABEL NEST Extension v1.7.0（Firefox 140+）**: `releases/babel-nest-extension-firefox-1.7.0.zip`
+  - SHA-256: `5cca522d214b13581cfbe5f1dd9094f238ca8e7ed4ada642bd8175d678ed0151`
 
 ## セキュリティ
 
@@ -45,7 +46,7 @@
 - Worker / Durable Objectテスト: 12 passed
 - E2E: 62 checks passed
 - `npm audit`: 0 vulnerabilities
-- バンドル: 513,921 B / 520,000 B（JS + Wasm + Service Worker）
+- バンドル: 513,081 B / 520,000 B（JS + Wasm + Service Worker）
 
 ## クレジット
 

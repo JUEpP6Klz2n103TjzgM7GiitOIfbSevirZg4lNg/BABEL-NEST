@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   export type ViewMode = 'list' | 'grid';
 
   let {
@@ -12,14 +13,14 @@
   } = $props();
 </script>
 
-<div class="view-switch" role="group" aria-label="表示形式">
+<div class="view-switch" role="group" aria-label={t('k289')}>
   <button
     class={{ 'is-active': mode === 'list' }}
     type="button"
     onclick={() => onchange('list')}
-    aria-label="リスト表示"
+    aria-label={t('k169')}
     aria-pressed={mode === 'list'}
-    title="リスト表示"
+    title={t('k169')}
     data-testid={`${prefix}-view-list`}
   >
     <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -30,9 +31,9 @@
     class={{ 'is-active': mode === 'grid' }}
     type="button"
     onclick={() => onchange('grid')}
-    aria-label="グリッド表示"
+    aria-label={t('k99')}
     aria-pressed={mode === 'grid'}
-    title="グリッド表示"
+    title={t('k99')}
     data-testid={`${prefix}-view-grid`}
   >
     <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">

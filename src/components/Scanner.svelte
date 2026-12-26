@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   import { onMount } from 'svelte';
   import { decodeQR } from 'qr/decode.js';
   import { tap } from '../lib/tap';
@@ -14,7 +15,7 @@
 
   let videoEl: HTMLVideoElement | undefined = $state();
   let cameraError = $state<string | null>(null);
-  let hint = $state('カメラを起動しています...');
+  let hint = $state(t('k92'));
   let starting = $state(true);
 
   let stream: MediaStream | null = null;
@@ -45,22 +46,22 @@
   function cameraErrorMessage(error: unknown): string {
     const name = error instanceof DOMException ? error.name : '';
     if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
-      return 'カメラが許可されていません。';
+      return t('k90');
     }
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
-      return 'カメラがありません。';
+      return t('k89');
     }
     if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
-      return 'カメラを開始できません。';
+      return t('k94');
     }
-    return 'カメラを起動できません。';
+    return t('k93');
   }
 
   async function startCamera(): Promise<void> {
     stopCamera();
     const token = (runToken += 1);
     cameraError = null;
-    hint = 'カメラを起動しています...';
+    hint = t('k92');
     starting = true;
     lastScanAt = 0;
     cooldownUntil = 0;
@@ -70,7 +71,7 @@
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
       starting = false;
       cameraError =
-        'カメラ非対応（HTTPS）。コードを貼り付けてください。';
+        t('k96');
       return;
     }
 
@@ -98,7 +99,7 @@
       }
       if (disposed || token !== runToken) return;
       starting = false;
-      hint = 'QRコードを枠内に写してください';
+      hint = t('k35');
       rafId = requestAnimationFrame(tick);
     } catch (error) {
       if (disposed || token !== runToken) return;
@@ -113,7 +114,7 @@
       try {
         problem = await validate(text);
       } catch {
-        problem = 'QRを確認できません。';
+        problem = t('k34');
       }
       if (disposed || finished || token !== runToken) return;
       if (problem) {
@@ -183,7 +184,7 @@
       playsinline
       muted
       autoplay
-      aria-label="QRコード読み取りカメラ"
+      aria-label={t('k36')}
     ></video>
     {#if !cameraError}
       <div class="scan-frame" aria-hidden="true">
@@ -210,14 +211,14 @@
           void startCamera();
         }}
       >
-        [ カメラを再試行 ]
+        {t('k91')}
       </button>
     </div>
   {:else}
     <p class="scan-hint" aria-live="polite">{hint}</p>
   {/if}
   <p class="scan-note">
-    カメラ映像は端末内のQR認識のみに使用し、保存・送信しません。使えない場合は下のコード貼り付けを利用してください。
+    {t('k95')}
   </p>
 </div>
 

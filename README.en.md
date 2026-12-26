@@ -11,8 +11,8 @@ A local-first bookmark and reading-list PWA built with a Rust/Wasm core, Indexed
 
 - **PWA**: https://neonmark.0146828345034550217931361949287.workers.dev
 - **Android client v2.5.0**: `releases/babel-nest-client-2.5.0.apk`
-- **Chrome / Edge extension v1.6.0**: `releases/babel-nest-extension-1.6.0.zip`
-- **Firefox extension v1.6.0 (Firefox 140+)**: `releases/babel-nest-extension-firefox-1.6.0.zip`
+- **Chrome / Edge extension v1.7.0**: `releases/babel-nest-extension-1.7.0.zip`
+- **Firefox extension v1.7.0 (Firefox 140+)**: `releases/babel-nest-extension-firefox-1.7.0.zip`
 - **Themes archive**: [`themes/README.md`](themes/README.md) — retired experimental themes kept as reusable design assets
 - **Japanese release notes**: [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
 
@@ -32,6 +32,7 @@ The full long-form documentation is currently maintained in Japanese in [`README
 - **Android client**: share menu client for `#save?` automatic saving and external-link handoff to the default browser
 - **PWA**: installable standalone app with Service Worker precaching, offline fallback and Android Web Share Target
 - **Themes**: default / dark / light / pure black, custom color picker, system accent color (Material You where supported)
+- **Languages**: Japanese / English switchable in PWA settings and in both browser extensions; the PWA translation dictionaries are precached for offline use
 
 ## Quick start
 
@@ -67,7 +68,7 @@ Current results for v1.0.0:
 - Worker / Durable Object tests: 12 passed
 - E2E: 62 checks passed
 - `npm audit`: 0 vulnerabilities
-- Bundle: 513,921 B / 520,000 B (JS + Wasm + Service Worker)
+- Bundle: 513,081 B / 520,000 B (JS + Wasm + Service Worker)
 
 ## Deploying to Cloudflare
 
@@ -112,7 +113,9 @@ For production note that the app's default URL is embedded in the browser extens
 2. Choose **Load Temporary Add-on**
 3. Select `extension-firefox/manifest.json`
 
-The Firefox build shares the same popup UI and save flow as the Chromium extension. It declares `browser_specific_settings.gecko.data_collection_permissions.required = ["none"]` and calls `permissions.request()` directly from the user gesture. Permanent installation in release Firefox requires signing through addons.mozilla.org (AMO); use the temporary add-on flow for local testing.
+The Firefox build shares the same popup UI, language switcher and save flow as the Chromium extension. It declares `browser_specific_settings.gecko.data_collection_permissions.required = ["none"]` and calls `permissions.request()` directly from the user gesture. Permanent installation in release Firefox requires signing through addons.mozilla.org (AMO); use the temporary add-on flow for local testing.
+
+Both extensions support **Japanese / English** via **Connection settings** at the bottom of the popup; the choice is stored in extension storage.
 
 Both extensions only request `activeTab`, `storage`, `scripting`, the default BABEL NEST host, and optional host permissions for custom deployments.
 

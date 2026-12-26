@@ -1,13 +1,13 @@
 export const EXPIRY_OPTIONS: Array<{ minutes: number; label: string }> = [
-  { minutes: 0, label: 'なし' },
-  { minutes: 1, label: '1分' },
-  { minutes: 5, label: '5分' },
-  { minutes: 30, label: '30分' },
-  { minutes: 60, label: '1時間' },
-  { minutes: 360, label: '6時間' },
-  { minutes: 1440, label: '24時間' },
-  { minutes: 10080, label: '7日' },
-  { minutes: 43200, label: '30日' },
+  { minutes: 0, label: 'k78' },
+  { minutes: 1, label: 'k3' },
+  { minutes: 5, label: 'k10' },
+  { minutes: 30, label: 'k6' },
+  { minutes: 60, label: 'k4' },
+  { minutes: 360, label: 'k13' },
+  { minutes: 1440, label: 'k5' },
+  { minutes: 10080, label: 'k16' },
+  { minutes: 43200, label: 'k7' },
 ];
 
 export function expiresAtFromMinutes(minutes: number, now = Date.now()): number | null {

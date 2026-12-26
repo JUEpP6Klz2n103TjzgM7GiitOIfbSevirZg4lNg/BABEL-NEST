@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { app } from '../lib/store.svelte';
+  import { t } from '../lib/i18n.svelte';
   import { displayUrl, formatDate, parseTagInput, safeHref } from '../lib/format';
   import { formatExpiresAt } from '../lib/expiry';
   import { tap } from '../lib/tap';
@@ -110,11 +111,11 @@
     const result = item.completedAt === null ? app.completeReading(item.id) : app.reopenReading(item.id);
     if (result.ok) {
       app.notify(
-        item.completedAt === null ? '読了にしました。' : '未読に戻しました。',
+        t(item.completedAt === null ? 'k334' : 'k335'),
         'ok',
       );
     } else {
-      app.notify(result.error ?? '更新できませんでした。', 'error');
+      app.notify(result.error ?? t('k251'), 'error');
     }
   }
 
@@ -123,8 +124,8 @@
     if (confirmId === item.id) {
       cancelConfirm();
       const result = app.deleteReading(item.id);
-      if (result.ok) app.notify('削除しました。', 'ok');
-      else app.notify(result.error ?? '削除に失敗しました。', 'error');
+      if (result.ok) app.notify(t('k202'), 'ok');
+      else app.notify(result.error ?? t('k203'), 'error');
       return;
     }
     if (confirmTimer) clearTimeout(confirmTimer);
@@ -139,7 +140,7 @@
     tap();
     const next = !app.isHidden(item.id);
     app.setHidden(item.id, next);
-    app.notify(next ? '非表示にしました。' : '通常表示に戻しました。', 'info');
+    app.notify(t(next ? 'k327' : 'k328'), 'info');
   }
 
   function startEditTags(item: ReadingItem): void {
@@ -167,13 +168,13 @@
     event.preventDefault();
     const tags = parseTagInput(editTags);
     if (tags.some((tag) => tag.length > 24)) {
-      editTagsError = 'タグは24文字以内で入力してください。';
+      editTagsError = t('k119');
       return;
     }
     app.setReadingTags(item.id, tags);
     editingTagsId = null;
     editTagsError = null;
-    app.notify('更新しました。', 'ok');
+    app.notify(t('k250'), 'ok');
   }
 
   onDestroy(() => {
@@ -186,7 +187,7 @@
 
   <div class="reading-toolbar list-toolbar">
     <label class="field search-field">
-      <span class="field-label">検索</span>
+      <span class="field-label">{t('k260')}</span>
       <span class="search-box">
         <svg class="search-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
           <circle cx="8.5" cy="8.5" r="4.5"></circle>
@@ -195,7 +196,7 @@
         <input
           class="input search-input"
           type="search"
-          placeholder="リーディングを検索 (/)"
+          placeholder={t('k173')}
           autocomplete="off"
           spellcheck="false"
           bind:value={search}
@@ -204,19 +205,19 @@
       </span>
     </label>
     <label class="field sort-field">
-      <span class="field-label">並び順</span>
+      <span class="field-label">{t('k184')}</span>
       <select class="input" bind:value={sort} data-testid="reading-sort">
-        <option value="newest">新しい順</option>
-        <option value="oldest">古い順</option>
-        <option value="title">タイトル順</option>
+        <option value="newest">{t('k240')}</option>
+        <option value="oldest">{t('k204')}</option>
+        <option value="title">{t('k110')}</option>
       </select>
     </label>
     <PrivateAccessBar />
     <ViewToggle mode={viewMode} onchange={setViewMode} prefix="reading" />
   </div>
 
-  <div class="tag-filter reading-filters" role="group" aria-label="読了状態で絞り込み">
-    <span class="filter-label" aria-hidden="true">状態</span>
+  <div class="tag-filter reading-filters" role="group" aria-label={t('k300')}>
+    <span class="filter-label" aria-hidden="true">{t('k266')}</span>
     <button
       class={{ chip: true, 'is-active': filter === 'all' }}
       type="button"
@@ -227,7 +228,7 @@
       aria-pressed={filter === 'all'}
       data-testid="reading-filter-all"
     >
-      すべて <span class="count">{pad(reading.length)}</span>
+      {t('k76')} <span class="count">{pad(reading.length)}</span>
     </button>
     <button
       class={{ chip: true, 'is-active': filter === 'unread' }}
@@ -239,7 +240,7 @@
       aria-pressed={filter === 'unread'}
       data-testid="reading-filter-unread"
     >
-      未読 <span class="count">{pad(unread.length)}</span>
+      {t('k256')} <span class="count">{pad(unread.length)}</span>
     </button>
     <button
       class={{ chip: true, 'is-active': filter === 'done' }}
@@ -251,12 +252,12 @@
       aria-pressed={filter === 'done'}
       data-testid="reading-filter-done"
     >
-      読了 <span class="count">{pad(done.length)}</span>
+      {t('k297')} <span class="count">{pad(done.length)}</span>
     </button>
   </div>
 
-  <div class="tag-filter" role="group" aria-label="リーディングリストのタグで絞り込み">
-    <span class="filter-label" aria-hidden="true">タグ</span>
+  <div class="tag-filter" role="group" aria-label={t('k175')}>
+    <span class="filter-label" aria-hidden="true">{t('k111')}</span>
     <button
       class={{ chip: true, 'is-active': !activeTag }}
       type="button"
@@ -265,7 +266,7 @@
         tagFilter = '';
       }}
     >
-      すべて <span class="count">{pad(reading.length)}</span>
+      {t('k76')} <span class="count">{pad(reading.length)}</span>
     </button>
     <button
       class={{ chip: true, 'is-active': activeTag === '__untagged__' }}
@@ -277,7 +278,7 @@
       aria-pressed={activeTag === '__untagged__'}
       data-testid="reading-tag-chip-untagged"
     >
-      タグなし <span class="count">{pad(untaggedCount)}</span>
+      {t('k115')} <span class="count">{pad(untaggedCount)}</span>
     </button>
     {#each tagCounts as [tag, count] (tag)}
       <button
@@ -297,11 +298,11 @@
 
   <div class="list-meta">
     <span>
-      <strong>{pad(displayed.length)}</strong> / {pad(reading.length)} 件
-      {#if activeTag}<span class="meta-tag">/ {activeTag === '__untagged__' ? 'タグなし' : `#${activeTag}`}</span>{/if}
+      <strong>{pad(displayed.length)}</strong> / {pad(reading.length)} {t('k185')}
+      {#if activeTag}<span class="meta-tag">/ {activeTag === '__untagged__' ? t('k115') : `#${activeTag}`}</span>{/if}
     </span>
     {#if hasReadingFilters}
-      <button class="reset-link" type="button" onclick={resetReadingFilters}>リセット</button>
+      <button class="reset-link" type="button" onclick={resetReadingFilters}>{t('k170')}</button>
     {/if}
   </div>
 
@@ -309,26 +310,26 @@
     <div class="empty-state" data-testid="reading-empty">
       {#if visibleReading.length === 0 && !activeTag && !search.trim()}
         {#if app.privateView}
-          <span class="empty-title">非表示のリーディングアイテムはありません</span>
-          <span class="empty-hint">追加フォームで「非表示」を選ぶとここに保存されます。</span>
+          <span class="empty-title">{t('k318')}</span>
+          <span class="empty-hint">{t('k305')}</span>
         {:else}
-          <span class="empty-title">リーディングリストは空です</span>
-          <span class="empty-hint">URLを追加するか、ブックマークの「+ 読む」から追加してください。</span>
+          <span class="empty-title">{t('k176')}</span>
+          <span class="empty-hint">{t('k42')}</span>
         {/if}
       {:else if activeTag}
         <span class="empty-title">
-          {activeTag === '__untagged__' ? 'タグなしのアイテムがありません' : `タグ #${activeTag} に一致するアイテムがありません`}
+          {activeTag === '__untagged__' ? t('k116') : t('k112', { tag: activeTag })}
         </span>
-        <span class="empty-hint">タグを変更してください。</span>
+        <span class="empty-hint">{t('k121')}</span>
       {:else if filter === 'unread'}
-        <span class="empty-title">未読のアイテムはありません</span>
-        <span class="empty-hint">すべて読了しました。</span>
+        <span class="empty-title">{t('k257')}</span>
+        <span class="empty-hint">{t('k77')}</span>
       {:else if filter === 'done'}
-        <span class="empty-title">読了したアイテムはまだありません</span>
-        <span class="empty-hint">読了にするとここに移動します。</span>
+        <span class="empty-title">{t('k298')}</span>
+        <span class="empty-hint">{t('k299')}</span>
       {:else}
-        <span class="empty-title">一致するアイテムがありません</span>
-        <span class="empty-hint">検索語を変更してください。</span>
+        <span class="empty-title">{t('k181')}</span>
+        <span class="empty-hint">{t('k262')}</span>
       {/if}
     </div>
   {:else}
@@ -359,8 +360,8 @@
                   tap();
                   app.openShare(item.url, item.title);
                 }}
-                aria-label={`${item.title} を共有`}
-                title="共有 / QRコード"
+                aria-label={t('k65', { title: item.title })}
+                title={t('k193')}
                 data-testid="reading-share"
               >
                 <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -372,10 +373,10 @@
               </button>
             </div>
             <div class="row-flags">
-              {#if app.meta[item.id]?.hidden}<span class="row-flag private">非表示</span>{/if}
-              {#if item.completedAt !== null}<span class="row-flag done">読了</span>{/if}
+              {#if app.meta[item.id]?.hidden}<span class="row-flag private">{t('k316')}</span>{/if}
+              {#if item.completedAt !== null}<span class="row-flag done">{t('k297')}</span>{/if}
               {#if app.meta[item.id]?.expiresAt}
-                <span class="row-flag expiry">自動消去 {formatExpiresAt(app.meta[item.id]!.expiresAt!)}</span>
+                <span class="row-flag expiry">{t('k286', { date: formatExpiresAt(app.meta[item.id]!.expiresAt!) })}</span>
               {/if}
             </div>
             {#if (app.meta[item.id]?.tags ?? []).some((tag) => app.privateView || !app.isTagHidden(tag))}
@@ -388,7 +389,7 @@
                       tap();
                       tagFilter = activeTag === tag ? '' : tag;
                     }}
-                    aria-label={`タグ ${tag} で絞り込み`}
+                    aria-label={t('k113', { tag })}
                     aria-pressed={activeTag === tag}
                   >
                     {tag}
@@ -400,7 +401,7 @@
               <form class="tag-edit-form" onsubmit={(event) => saveEditTags(event, item)}>
                 <div class="row-url" title={item.url}>{displayUrl(item.url)}</div>
                 <label class="field">
-                  <span class="field-label">タグ（カンマ区切り・最大8件）</span>
+                  <span class="field-label">{t('k123')}</span>
                   <input
                     class="input"
                     type="text"
@@ -419,9 +420,9 @@
                 {/if}
                 <div class="row-actions">
                   <button class="btn btn-sm btn-primary" type="submit" data-testid="reading-edit-tags-save">
-                    保存
+                    {t('k189')}
                   </button>
-                  <button class="btn btn-sm" type="button" onclick={cancelEditTags}>キャンセル</button>
+                  <button class="btn btn-sm" type="button" onclick={cancelEditTags}>{t('k98')}</button>
                 </div>
               </form>
             {/if}
@@ -440,7 +441,7 @@
                   onclick={() => toggleComplete(item)}
                   data-testid="reading-action-toggle"
                 >
-                  {item.completedAt === null ? '完了' : '未読に戻す'}
+                  {t(item.completedAt === null ? 'k336' : 'k337')}
                 </button>
                 <button
                   class="btn btn-sm"
@@ -448,16 +449,16 @@
                   onclick={() => startEditTags(item)}
                   data-testid="reading-edit-tags-open"
                 >
-                  タグ
+                  {t('k111')}
                 </button>
                 <button
                   class="btn btn-sm"
                   type="button"
                   onclick={() => toggleHidden(item)}
-                  aria-label={`${item.title} を${app.isHidden(item.id) ? '通常表示に戻す' : '非表示にする'}`}
+                  aria-label={t(app.isHidden(item.id) ? 'k329' : 'k330', { title: item.title })}
                   data-testid="reading-hide"
                 >
-                  {app.isHidden(item.id) ? '表示' : '非表示'}
+                  {t(app.isHidden(item.id) ? 'k331' : 'k316')}
                 </button>
                 <button
                   class={{ btn: true, 'btn-sm': true, 'btn-danger': confirmId === item.id }}
@@ -465,12 +466,12 @@
                   onclick={() => requestDelete(item)}
                   aria-label={
                     confirmId === item.id
-                      ? `${item.title} の削除を確定`
-                      : `${item.title} を削除`
+                      ? t('k64', { title: item.title })
+                      : t('k66', { title: item.title })
                   }
                   data-testid="reading-delete"
                 >
-                  {confirmId === item.id ? '削除する' : '削除'}
+                  {t(confirmId === item.id ? 'k332' : 'k333')}
                 </button>
               </div>
           </div>

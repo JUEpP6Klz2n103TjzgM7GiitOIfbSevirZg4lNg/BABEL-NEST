@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app } from '../lib/store.svelte';
+  import { t } from '../lib/i18n.svelte';
   import { formatTime } from '../lib/format';
   import {
     InviteClaimError,
@@ -53,30 +54,30 @@
       case 'online':
         return {
           word: 'ONLINE',
-          label: '同期可能（オンライン）',
+          label: t('k217'),
           tone: 'live',
-          desc: '開いている間はリアルタイム同期します。',
+          desc: t('k315'),
         };
       case 'offline':
         return {
           word: 'OFFLINE',
-          label: 'オフライン / 後で自動同期',
+          label: t('k84'),
           tone: 'busy',
-          desc: app.sync.errorMessage ?? '変更はオンライン復帰時に自動同期します。',
+          desc: app.sync.errorMessage ?? t('k220'),
         };
       case 'error':
         return {
           word: 'ERROR',
-          label: '同期エラー',
+          label: t('k207'),
           tone: 'error',
-          desc: app.sync.errorMessage ?? '同期エラーが発生しました。',
+          desc: app.sync.errorMessage ?? t('k208'),
         };
       default:
         return {
           word: 'UNPAIRED',
-          label: '未設定',
+          label: t('k255'),
           tone: 'idle',
-          desc: 'グループ作成か招待リンクで参加してください。',
+          desc: t('k101'),
         };
     }
   });
@@ -125,7 +126,7 @@
       invite = null;
       confirmLeave = false;
     } catch {
-      guestError = 'グループを作成できませんでした。';
+      guestError = t('k100');
     } finally {
       guestBusy = false;
     }
@@ -135,8 +136,8 @@
     const parsed = parseInvite(text);
     if (!parsed) {
       guestError = viaScan
-        ? 'BABEL NESTの招待QRではありません。'
-        : '招待リンクが正しくありません。';
+        ? t('k22')
+        : t('k236');
       return;
     }
     parsedInvite = parsed;
@@ -148,7 +149,7 @@
   }
 
   function validateScan(text: string): string | null {
-    return parseInvite(text) ? null : 'BABEL NESTの招待QRではありません。';
+    return parseInvite(text) ? null : t('k22');
   }
 
   function onScanned(text: string): void {
@@ -161,7 +162,7 @@
     guestError = null;
     const otp = normalizeOtp(otpInput);
     if (!otp) {
-      guestError = 'ホストに表示された6桁の番号を入力してください。';
+      guestError = t('k163');
       return;
     }
     guestBusy = true;
@@ -179,34 +180,34 @@
           case 'invalid_code':
             guestError =
               typeof error.attemptsRemaining === 'number'
-                ? `番号が違います。残り ${error.attemptsRemaining} 回試せます。`
-                : '番号が違います。';
+                ? t('k270', { n: error.attemptsRemaining })
+                : t('k269');
             otpInput = '';
             break;
           case 'invite_locked':
-            guestError = '上限です。新しいURLを発行してください。';
+            guestError = t('k183');
             guestStep = 'input';
             break;
           case 'invite_expired':
-            guestError = '期限切れです。新しいURLを発行してください。';
+            guestError = t('k254');
             guestStep = 'input';
             break;
           case 'invite_invalid':
-            guestError = '招待が無効です。';
+            guestError = t('k231');
             guestStep = 'input';
             break;
           case 'network':
-            guestError = '同期サーバーに接続できません。';
+            guestError = t('k210');
             break;
           case 'decrypt':
-            guestError = '招待の検証に失敗しました。';
+            guestError = t('k233');
             guestStep = 'input';
             break;
           default:
-            guestError = '番号が正しくありません。';
+            guestError = t('k268');
         }
       } else {
-        guestError = '番号を確認できませんでした。';
+        guestError = t('k271');
       }
     } finally {
       guestBusy = false;
@@ -226,14 +227,14 @@
       copied = false;
       inviteNotice =
         reason === 'expired'
-          ? '有効期限が切れたため、再発行しました。'
+          ? t('k253')
           : reason === 'used'
-            ? '使用されたため、再発行しました。'
+            ? t('k188')
             : reason === 'manual'
-              ? '再発行しました。'
+              ? t('k197')
               : null;
     } catch {
-      inviteError = '招待を発行できませんでした。';
+      inviteError = t('k234');
     } finally {
       inviteBusy = false;
     }
@@ -302,7 +303,7 @@
         copiedTimer = undefined;
       }, 1800);
     } else {
-      app.notify('長押しでリンクを選択してください。', 'error');
+      app.notify(t('k312'), 'error');
     }
   }
 
@@ -392,45 +393,45 @@
     <header class="sync-head">
       <div class="sync-head-text">
         <span class="eyebrow">SYNC // ENCRYPTED</span>
-        <h2 id="sync-dialog-title">同期セットアップ</h2>
+        <h2 id="sync-dialog-title">{t('k211')}</h2>
       </div>
       <button
         class="btn btn-sm close-btn"
         type="button"
         onclick={close}
-        aria-label="同期パネルを閉じる"
+        aria-label={t('k214')}
         data-testid="sync-close"
       >
-        閉じる ×
+        {t('k314')}
       </button>
     </header>
 
     <div class="sync-body">
       {#if !hasKey}
         {#if scanning}
-          <section class="stage" aria-label="招待QRを読み取る">
+          <section class="stage" aria-label={t('k230')}>
             <span class="stage-badge">SCAN // ONE-TIME INVITE</span>
-            <h3 class="stage-title">招待QRを読み取る</h3>
+            <h3 class="stage-title">{t('k230')}</h3>
             <p class="stage-desc">
-              ホスト画面の招待QRを写し、6桁の番号を確認して入力します。
+              {t('k164')}
             </p>
             <Scanner validate={validateScan} onresult={onScanned} />
             {#if guestError}
               <p class="form-error" role="alert" data-testid="sync-setup-error">{guestError}</p>
             {/if}
             <button class="btn btn-sm btn-ghost" type="button" onclick={() => (scanning = false)}>
-              [ 戻る ]
+              {t('k54')}
             </button>
           </section>
         {:else if guestStep === 'otp' && parsedInvite}
-          <section class="stage" aria-label="ワンタイムパスワードを確認">
+          <section class="stage" aria-label={t('k178')}>
             <span class="stage-badge">VERIFY // ONE-TIME NUMBER</span>
-            <h3 class="stage-title">6桁の番号を確認して参加</h3>
+            <h3 class="stage-title">{t('k15')}</h3>
             <p class="stage-desc">
-              <strong>6桁の番号</strong>を入力してください。
+              {t('k14')}
             </p>
             <label class="field">
-              <span class="field-label"><span class="idx">[OTP]</span> ワンタイムパスワード</span>
+              <span class="field-label"><span class="idx">[OTP]</span> {t('k177')}</span>
               <input
                 class="input otp-input"
                 type="text"
@@ -464,7 +465,7 @@
                 disabled={guestBusy || !app.ready}
                 data-testid="sync-otp-submit"
               >
-                [ 番号を確認して参加 ]
+                {t('k58')}
               </button>
               <button
                 class="btn"
@@ -480,19 +481,19 @@
                 disabled={guestBusy}
                 data-testid="sync-otp-back"
               >
-                [ 戻る ]
+                {t('k54')}
               </button>
             </div>
             <p class="verify-note">
-              5回間違えると招待は無効になります。
+              {t('k11')}
             </p>
           </section>
         {:else}
-          <section class="stage" aria-label="同期をセットアップ">
+          <section class="stage" aria-label={t('k206')}>
             <span class="stage-badge">SYNC // SETUP</span>
-            <h3 class="stage-title">暗号化された同期をはじめる</h3>
+            <h3 class="stage-title">{t('k246')}</h3>
             <p class="stage-desc">
-              次回から自動同期します。端末追加には<strong>招待リンクと6桁の番号</strong>が必要です。
+              {t('k264')}<strong>{t('k237')}</strong>{t('k69')}
             </p>
 
             <div class="choice-grid">
@@ -504,20 +505,20 @@
                 data-testid="sync-create"
               >
                 <span class="choice-step">NEW GROUP</span>
-                <strong class="choice-title">新規同期グループを作成</strong>
-                <span class="choice-desc">この端末を最初の端末として登録します。他の端末は、作成後に発行するワンタイム招待で追加します。</span>
-                <span class="choice-arrow">[ 作成 → ]</span>
+                <strong class="choice-title">{t('k242')}</strong>
+                <span class="choice-desc">{t('k75')}</span>
+                <span class="choice-arrow">{t('k52')}</span>
               </button>
             </div>
 
             <details class="manual-box" open>
-              <summary>ワンタイム招待リンクで参加</summary>
+              <summary>{t('k180')}</summary>
               <div class="manual-body">
                 <label class="field">
-                  <span class="field-label"><span class="idx">[INVITE]</span> 招待リンク</span>
+                  <span class="field-label"><span class="idx">[INVITE]</span> {t('k235')}</span>
                   <textarea
                     class="input code-area"
-                    placeholder="https://.../#invite=... を貼り付け"
+                    placeholder={t('k61')}
                     autocomplete="off"
                     autocapitalize="off"
                     spellcheck="false"
@@ -537,7 +538,7 @@
                     disabled={guestBusy || !app.ready}
                     data-testid="sync-join-submit"
                   >
-                    [ 招待を確認する ]
+                    {t('k55')}
                   </button>
                   <button
                     class="btn"
@@ -550,7 +551,7 @@
                     disabled={guestBusy || !app.ready}
                     data-testid="sync-scan"
                   >
-                    [ QRを読み取る ]
+                    {t('k44')}
                   </button>
                 </div>
               </div>
@@ -558,9 +559,9 @@
           </section>
         {/if}
       {:else}
-        <section class="stage" aria-label="同期状態">
+        <section class="stage" aria-label={t('k218')}>
           <span class="stage-badge">SYNC // ACTIVE</span>
-          <h3 class="stage-title">この端末は同期設定済みです</h3>
+          <h3 class="stage-title">{t('k74')}</h3>
           <div class="sync-status-card">
             <div class="sync-status-head">
               <i class="status-dot {statusInfo.tone}" aria-hidden="true"></i>
@@ -589,7 +590,7 @@
               onclick={() => void toggleInvite()}
               data-testid="sync-invite-toggle"
             >
-              {showInvite ? '[ 招待を閉じる ]' : '[ 端末を追加（OTP招待） ]'}
+              {showInvite ? t('k56') : t('k59')}
             </button>
           </div>
 
@@ -597,7 +598,7 @@
             <div class="invite-box">
               <div class="invite-controls">
                 <label class="field ttl-field">
-                  <span class="field-label"><span class="idx">[TTL]</span> 招待の有効期限（分）</span>
+                  <span class="field-label"><span class="idx">[TTL]</span> {t('k232')}</span>
                   <input
                     class="input"
                     type="number"
@@ -616,7 +617,7 @@
                   disabled={inviteBusy}
                   data-testid="sync-invite-refresh"
                 >
-                  [ 新しいURLを発行 ]
+                  {t('k57')}
                 </button>
               </div>
 
@@ -633,7 +634,7 @@
                   <span class="invite-label">ONE-TIME PASSWORD // 6 DIGITS</span>
                   <strong class="invite-otp" data-testid="sync-invite-otp">{invite.otpDisplay}</strong>
                   <span class="invite-countdown" data-testid="sync-invite-remaining">
-                    残り {remainingText} / 1回限り
+                    {t('k265', { time: remainingText })}
                   </span>
                 </div>
 
@@ -657,17 +658,17 @@
                   <textarea
                     class="input code-area"
                     readonly
-                    aria-label="ワンタイム招待リンク"
+                    aria-label={t('k179')}
                     value={invite.url}
                     onfocus={(event) => event.currentTarget.select()}
                     data-testid="sync-invite-link"
                   ></textarea>
                 </div>
                 <p class="verify-note">
-                  自動更新されます。
+                  {t('k284')}
                 </p>
               {:else if inviteBusy}
-                <p class="invite-notice">発行中...</p>
+                <p class="invite-notice">{t('k272')}</p>
               {/if}
             </div>
           {/if}
@@ -680,11 +681,11 @@
               data-testid="sync-disconnect"
               data-armed={confirmLeave ? 'true' : 'false'}
             >
-              {confirmLeave ? '[ もう一度押して解除 ]' : '[ 同期を解除 ]'}
+              {confirmLeave ? t('k46') : t('k53')}
             </button>
             {#if confirmLeave}
               <p class="form-error" role="alert">
-                3秒以内にもう一度押すと解除します。ローカルデータは残り、再参加には新しい招待が必要です。
+                {t('k8')}
               </p>
               <button
                 class="btn btn-sm"
@@ -692,7 +693,7 @@
                 onclick={cancelDisconnect}
                 data-testid="sync-cancel-disconnect"
               >
-                [ キャンセル ]
+                {t('k47')}
               </button>
             {/if}
           </div>

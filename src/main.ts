@@ -2,6 +2,7 @@ import './app.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { app } from './lib/store.svelte';
+import { loadLocales } from './lib/i18n.svelte';
 
 app.initEnvironment();
 // Reloads should always start at the top of the library instead of restoring a
@@ -60,6 +61,11 @@ if (import.meta.env.PROD) {
   app.setSwStatus('dev');
 }
 
-mount(App, {
-  target: document.getElementById('app')!,
-});
+async function mountApp(): Promise<void> {
+  await loadLocales();
+  mount(App, {
+    target: document.getElementById('app')!,
+  });
+}
+
+void mountApp();

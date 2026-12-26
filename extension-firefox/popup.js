@@ -14,9 +14,105 @@ const statusNode = document.getElementById('status');
 const hiddenInput = document.getElementById('hidden');
 const expiresInput = document.getElementById('expires');
 const submitButton = document.getElementById('submit');
+const languageSelect = document.getElementById('language');
 
 let knownTags = [];
 let appBase = DEFAULT_APP_URL;
+
+const I18N = {
+  ja: {
+    urlLabel: 'URL',
+    titleLabel: 'タイトル',
+    tagsLabel: 'タグ（カンマ・読点区切り）',
+    tagsPlaceholder: 'later、デザイン、ＡＢＣ',
+    existingTagsLabel: '既存のタグ',
+    targetLabel: '保存先',
+    targetBookmark: 'ブックマーク',
+    targetReading: 'リーディング',
+    hidden: '非表示',
+    autoDelete: '自動消去',
+    expiryNone: 'なし',
+    expiry1: '1分',
+    expiry5: '5分',
+    expiry30: '30分',
+    expiry60: '1時間',
+    expiry360: '6時間',
+    expiry1440: '24時間',
+    expiry10080: '7日',
+    expiry43200: '30日',
+    submit: 'BABEL NESTに追加',
+    connectionSettings: '接続先設定',
+    appUrlLabel: 'BABEL NESTのURL',
+    languageLabel: '言語',
+    appUrlHint: '独自ドメインで運用している場合のみ変更してください。',
+    loading: '（読み込み中）',
+    noTags: 'なし',
+    invalidBase: '接続先URLが正しくありません。',
+    invalidUrl: 'http(s) URLを入力してください。',
+    permission: '接続先へのアクセス権限が必要です。',
+    saving: '保存しています...',
+    saved: '保存しました',
+    saveFailed: '保存できませんでした。BABEL NESTを開いて接続状態を確認してください。',
+  },
+  en: {
+    urlLabel: 'URL',
+    titleLabel: 'Title',
+    tagsLabel: 'Tags (comma or 、 separated)',
+    tagsPlaceholder: 'later, design, ABC',
+    existingTagsLabel: 'Existing tags',
+    targetLabel: 'Save to',
+    targetBookmark: 'Bookmark',
+    targetReading: 'Reading',
+    hidden: 'Hidden',
+    autoDelete: 'Auto-delete',
+    expiryNone: 'None',
+    expiry1: '1 min',
+    expiry5: '5 min',
+    expiry30: '30 min',
+    expiry60: '1 hr',
+    expiry360: '6 hr',
+    expiry1440: '24 hr',
+    expiry10080: '7 days',
+    expiry43200: '30 days',
+    submit: 'Add to BABEL NEST',
+    connectionSettings: 'Connection settings',
+    appUrlLabel: 'BABEL NEST URL',
+    languageLabel: 'Language',
+    appUrlHint: 'Only change this if you use a custom domain.',
+    loading: '(loading)',
+    noTags: 'None',
+    invalidBase: 'Invalid app URL.',
+    invalidUrl: 'Enter an http(s) URL.',
+    permission: 'Permission to access the app URL is required.',
+    saving: 'Saving...',
+    saved: 'Saved',
+    saveFailed: 'Could not save. Open BABEL NEST and check the connection.',
+  },
+};
+
+let language = 'ja';
+
+function tr(key, vars) {
+  let text = (I18N[language] ?? I18N.ja)[key] ?? I18N.ja[key] ?? key;
+  if (vars) {
+    for (const name in vars) text = text.replaceAll(`{${name}}`, String(vars[name]));
+  }
+  return text;
+}
+
+function applyLanguage(next) {
+  language = next === 'en' ? 'en' : 'ja';
+  document.documentElement.lang = language;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = tr(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-placeholder]')) {
+    el.setAttribute('placeholder', tr(el.dataset.i18nPlaceholder));
+  }
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) {
+    el.setAttribute('aria-label', tr(el.dataset.i18nAria));
+  }
+  chipsBox.dataset.empty = tr('noTags');
+  languageSelect.value = language;
+}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -110,7 +206,7 @@ async function refreshTags(force) {
     : [];
   renderChips();
   if (!force && Date.now() - Number(saved.tagsAt || 0) < TAGS_TTL) return;
-  tagsStatus.textContent = '（読み込み中）';
+  tagsStatus.textContent = tr('loading');
   try {
     const raw = await withHiddenTab('tags', 'tags', 9000);
     const tags = raw ? JSON.parse(raw) : [];
@@ -142,7 +238,8 @@ async function ensurePermission(base) {
 }
 
 async function init() {
-  const saved = await api.storage.local.get({ appUrl: DEFAULT_APP_URL });
+  const saved = await api.storage.local.get({ appUrl: DEFAULT_APP_URL, language: 'ja' });
+  applyLanguage(saved.language);
   appBase = normalizeBase(saved.appUrl) || DEFAULT_APP_URL;
   appUrlInput.value = appBase;
   try {
@@ -160,7 +257,7 @@ async function init() {
 appUrlInput.addEventListener('change', async () => {
   const base = normalizeBase(appUrlInput.value);
   if (!base) {
-    showError('接続先URLが正しくありません。');
+    showError(tr('invalidBase'));
     return;
   }
   showError('');
@@ -178,19 +275,19 @@ form.addEventListener('submit', async (event) => {
   showStatus('');
   const url = urlInput.value.trim();
   if (!/^https?:\/\//i.test(url)) {
-    showError('http(s) URLを入力してください。');
+    showError(tr('invalidUrl'));
     urlInput.focus();
     return;
   }
   const base = normalizeBase(appUrlInput.value);
   if (!base) {
-    showError('接続先URLが正しくありません。');
+    showError(tr('invalidBase'));
     appUrlInput.focus();
     return;
   }
   appBase = base;
   if (!(await ensurePermission(base))) {
-    showError('接続先へのアクセス権限が必要です。');
+    showError(tr('permission'));
     return;
   }
   const target = form.querySelector('input[name="target"]:checked')?.value === 'reading' ? 'reading' : 'bookmark';
@@ -206,18 +303,23 @@ form.addEventListener('submit', async (event) => {
   if (expires > 0) params.set('expires', String(expires));
 
   submitButton.disabled = true;
-  showStatus('保存しています...');
+  showStatus(tr('saving'));
   try {
     await api.storage.local.set({ appUrl: base });
     const result = await withHiddenTab(`save?${params.toString()}`, 'saveResult');
     if (result !== 'ok') throw new Error('save failed');
-    showStatus('保存しました');
+    showStatus(tr('saved'));
     setTimeout(() => window.close(), 700);
   } catch {
     submitButton.disabled = false;
     showStatus('');
-    showError('保存できませんでした。BABEL NESTを開いて接続状態を確認してください。');
+    showError(tr('saveFailed'));
   }
+});
+
+languageSelect.addEventListener('change', async () => {
+  applyLanguage(languageSelect.value);
+  await api.storage.local.set({ language });
 });
 
 void init();

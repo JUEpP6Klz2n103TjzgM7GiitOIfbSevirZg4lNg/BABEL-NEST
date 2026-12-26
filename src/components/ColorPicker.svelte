@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   import { onMount } from 'svelte';
   import { tap } from '../lib/tap';
 
@@ -142,10 +143,10 @@
   <div class="picker-card" role="dialog" aria-modal="true" aria-labelledby="picker-title" data-testid="color-picker">
     <header class="picker-head">
       <div>
-        <span class="eyebrow">外観</span>
-        <h3 id="picker-title">アクセントカラー</h3>
+        <span class="eyebrow">{t('k221')}</span>
+        <h3 id="picker-title">{t('k79')}</h3>
       </div>
-      <button class="picker-close" type="button" onclick={() => { tap(); onclose(); }} aria-label="閉じる" data-testid="color-cancel">×</button>
+      <button class="picker-close" type="button" onclick={() => { tap(); onclose(); }} aria-label={t('k313')} data-testid="color-cancel">×</button>
     </header>
 
     <div class="preview-row">
@@ -153,7 +154,7 @@
         <span>BABEL NEST</span>
       </div>
       <div class="preview-meta">
-        <span class="preview-label">選択中の色</span>
+        <span class="preview-label">{t('k310')}</span>
         <div class="hex-row">
           <span class="hex-dot" style={`--preview:${hex}`}></span>
           <span class="hex-code">
@@ -165,7 +166,7 @@
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
-              aria-label="16進カラーコード（6桁）"
+              aria-label={t('k2')}
               oninput={(event) => onHexInput(event.currentTarget)}
               data-testid="color-hex"
             />
@@ -176,11 +177,11 @@
 
     <div class="sliders">
       <label class="slider-row">
-        <span>色相</span>
+        <span>{t('k288')}</span>
         <input class="hue-slider" type="range" min="0" max="360" value={hue} oninput={(event) => { hue = Number(event.currentTarget.value); updateFromHsl(); }} />
       </label>
       <label class="slider-row">
-        <span>鮮やかさ</span>
+        <span>{t('k326')}</span>
         <input
           class="sat-slider"
           type="range"
@@ -192,7 +193,7 @@
         />
       </label>
       <label class="slider-row">
-        <span>明るさ</span>
+        <span>{t('k245')}</span>
         <input
           class="light-slider"
           type="range"
@@ -205,15 +206,15 @@
       </label>
     </div>
 
-    <div class="preset-head">プリセット</div>
-    <div class="preset-grid" role="group" aria-label="プリセットカラー">
+    <div class="preset-head">{t('k161')}</div>
+    <div class="preset-grid" role="group" aria-label={t('k162')}>
       {#each PRESETS as color (color)}
         <button
           class={{ 'preset-dot': true, 'is-active': hex.toLowerCase() === color }}
           type="button"
           style={`--swatch:${color}`}
           onclick={() => pick(color)}
-          aria-label={`カラー ${color}`}
+          aria-label={t('k97', { color })}
           aria-pressed={hex.toLowerCase() === color}
           data-testid="color-preset"
         ></button>
@@ -223,11 +224,11 @@
     <div class="picker-actions">
       {#if onsystem}
         <button class="btn btn-sm system-btn" type="button" onclick={() => { tap(); onsystem?.(); }} data-testid="color-system">
-          端末カラー（Material You）
+          {t('k278')}
         </button>
       {/if}
-      <button class="btn btn-sm btn-ghost" type="button" onclick={() => { tap(); onclose(); }}>キャンセル</button>
-      <button class="btn btn-sm btn-primary" type="button" disabled={!validHex} onclick={() => { tap(); if (parseHex(hex)) onapply(hslToHex(hue, sat, light)); }} data-testid="color-apply">適用</button>
+      <button class="btn btn-sm btn-ghost" type="button" onclick={() => { tap(); onclose(); }}>{t('k98')}</button>
+      <button class="btn btn-sm btn-primary" type="button" disabled={!validHex} onclick={() => { tap(); if (parseHex(hex)) onapply(hslToHex(hue, sat, light)); }} data-testid="color-apply">{t('k308')}</button>
     </div>
   </div>
 </div>

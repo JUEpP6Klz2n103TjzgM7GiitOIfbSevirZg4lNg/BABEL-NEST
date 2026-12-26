@@ -15,35 +15,35 @@
 
       <form id="form" novalidate>
         <label class="field">
-          <span>URL</span>
+          <span data-i18n="urlLabel">URL</span>
           <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" required />
         </label>
 
         <label class="field">
-          <span>タイトル</span>
+          <span data-i18n="titleLabel">タイトル</span>
           <input id="title" type="text" autocomplete="off" />
         </label>
 
         <label class="field">
-          <span>タグ（カンマ・読点区切り）</span>
-          <input id="tags" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="later、デザイン、ＡＢＣ" />
+          <span data-i18n="tagsLabel">タグ（カンマ・読点区切り）</span>
+          <input id="tags" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="later、デザイン、ＡＢＣ" data-i18n-placeholder="tagsPlaceholder" />
         </label>
 
         <div class="field">
-          <span>既存のタグ <small id="tags-status"></small></span>
-          <div id="tag-chips" class="chips" aria-label="既存のタグ"></div>
+          <span><span data-i18n="existingTagsLabel">既存のタグ</span> <small id="tags-status"></small></span>
+          <div id="tag-chips" class="chips" data-empty="なし" aria-label="既存のタグ" data-i18n-aria="existingTagsLabel"></div>
         </div>
 
         <div class="field">
-          <span id="target-label">保存先</span>
+          <span id="target-label" data-i18n="targetLabel">保存先</span>
           <div class="targets" role="radiogroup" aria-labelledby="target-label">
             <label>
               <input type="radio" name="target" value="bookmark" checked />
-              <span>ブックマーク</span>
+              <span data-i18n="targetBookmark">ブックマーク</span>
             </label>
             <label>
               <input type="radio" name="target" value="reading" />
-              <span>リーディング</span>
+              <span data-i18n="targetReading">リーディング</span>
             </label>
           </div>
         </div>
@@ -51,20 +51,20 @@
         <div class="options">
           <label class="check">
             <input id="hidden" type="checkbox" />
-            <span>非表示</span>
+            <span data-i18n="hidden">非表示</span>
           </label>
           <label class="expiry">
-            <span>自動消去</span>
+            <span data-i18n="autoDelete">自動消去</span>
             <select id="expires">
-              <option value="0">なし</option>
-              <option value="1">1分</option>
-              <option value="5">5分</option>
-              <option value="30">30分</option>
-              <option value="60">1時間</option>
-              <option value="360">6時間</option>
-              <option value="1440">24時間</option>
-              <option value="10080">7日</option>
-              <option value="43200">30日</option>
+              <option value="0" data-i18n="expiryNone">なし</option>
+              <option value="1" data-i18n="expiry1">1分</option>
+              <option value="5" data-i18n="expiry5">5分</option>
+              <option value="30" data-i18n="expiry30">30分</option>
+              <option value="60" data-i18n="expiry60">1時間</option>
+              <option value="360" data-i18n="expiry360">6時間</option>
+              <option value="1440" data-i18n="expiry1440">24時間</option>
+              <option value="10080" data-i18n="expiry10080">7日</option>
+              <option value="43200" data-i18n="expiry43200">30日</option>
             </select>
           </label>
         </div>
@@ -72,16 +72,23 @@
         <p id="error" class="error" role="alert" hidden></p>
         <p id="status" class="status" role="status" hidden></p>
 
-        <button id="submit" class="primary" type="submit">BABEL NESTに追加</button>
+        <button id="submit" class="primary" type="submit" data-i18n="submit">BABEL NESTに追加</button>
       </form>
 
       <details class="settings">
-        <summary>接続先設定</summary>
+        <summary data-i18n="connectionSettings">接続先設定</summary>
         <label class="field">
-          <span>BABEL NESTのURL</span>
+          <span data-i18n="appUrlLabel">BABEL NESTのURL</span>
           <input id="app-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" />
         </label>
-        <p class="hint">独自ドメインで運用している場合のみ変更してください。</p>
+        <p class="hint" data-i18n="appUrlHint">独自ドメインで運用している場合のみ変更してください。</p>
+        <label class="field language-field">
+          <span data-i18n="languageLabel">言語</span>
+          <select id="language">
+            <option value="ja" lang="ja">日本語</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </label>
       </details>
     </main>
     <script src="popup.js"></script>

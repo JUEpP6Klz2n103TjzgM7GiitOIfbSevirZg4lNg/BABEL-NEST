@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { EXPIRY_OPTIONS, expiresAtFromMinutes } from '../lib/expiry';
   import { parseTagInput } from '../lib/format';
@@ -52,7 +53,7 @@
       expiresAt: expiresAtFromMinutes(expiryMinutes),
     });
     if (!result.ok) {
-      error = result.error ?? '追加できませんでした。';
+      error = result.error ?? t('k303');
       return;
     }
     url = '';
@@ -61,14 +62,14 @@
     expiryMinutes = 0;
     if (!app.privateView) hidden = false;
     detailsOpen = false;
-    app.notify('保存しました。', 'ok');
+    app.notify(t('k190'), 'ok');
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       urlInput?.focus();
     }
   }
 </script>
 
-<form class="quick-add" onsubmit={submit} novalidate aria-label="ブックマークを追加">
+<form class="quick-add" onsubmit={submit} novalidate aria-label={t('k157')}>
   <div class="quick-row">
     <label class="field field-url">
       <span class="field-label">URL</span>
@@ -87,28 +88,28 @@
       />
     </label>
     <button class="btn btn-primary add-button" type="submit" data-testid="bookmark-submit">
-      保存
+      {t('k189')}
     </button>
   </div>
 
   <details class="add-details" bind:open={detailsOpen} data-testid="bookmark-details">
-    <summary>詳細設定</summary>
+    <summary>{t('k295')}</summary>
     <div class="details-body">
       <div class="details-grid">
         <label class="field">
-          <span class="field-label">タイトル</span>
+          <span class="field-label">{t('k109')}</span>
           <input
             class="input"
             type="text"
             autocomplete="off"
-            placeholder="空欄ならドメイン名"
+            placeholder={t('k275')}
             bind:value={title}
             oninput={clearError}
             data-testid="bookmark-title"
           />
         </label>
         <label class="field">
-          <span class="field-label">タグ</span>
+          <span class="field-label">{t('k111')}</span>
           <input
             class="input"
             type="text"
@@ -128,13 +129,13 @@
       <div class="quick-flags">
         <label class="inline-check">
           <input type="checkbox" bind:checked={hidden} data-testid="bookmark-hidden" />
-          <span>非表示</span>
+          <span>{t('k316')}</span>
         </label>
         <label class="inline-field">
-          <span>自動消去</span>
+          <span>{t('k285')}</span>
           <select class="input input-compact" bind:value={expiryMinutes} data-testid="bookmark-expiry">
             {#each EXPIRY_OPTIONS as option (option.minutes)}
-              <option value={option.minutes}>{option.label}</option>
+              <option value={option.minutes}>{t(option.label)}</option>
             {/each}
           </select>
         </label>

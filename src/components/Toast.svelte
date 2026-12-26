@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from '../lib/store.svelte';
+  import { t } from '../lib/i18n.svelte';
   import { tap } from '../lib/tap';
 
 </script>
@@ -12,7 +13,7 @@
       <button
         class="toast-close"
         type="button"
-        aria-label="通知を閉じる"
+        aria-label={t('k307')}
         onclick={() => {
           tap();
           app.dismissToast(toast.id);

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app } from '../lib/store.svelte';
+  import { t } from '../lib/i18n.svelte';
   import { tap } from '../lib/tap';
 
   let { onopen, onset }: { onopen: () => void; onset: () => void } = $props();
@@ -60,7 +61,7 @@
         class={{ 'top-sync': true, 'is-live': syncState.className === 'live', 'is-offline': syncState.className === 'busy', 'is-error': syncState.className === 'error' }}
         type="button"
         onclick={openSync}
-        aria-label={`同期パネルを開く（現在: ${syncState.label}）`}
+        aria-label={t('k215', { state: syncState.label })}
         data-testid="open-sync"
         data-sync-status={app.sync.status}
         data-sync-pending={app.sync.pendingCount}
@@ -73,8 +74,8 @@
         class="top-icon"
         type="button"
         onclick={reloadApp}
-        aria-label="アプリを再読み込み"
-        title="再読み込み"
+        aria-label={t('k81')}
+        title={t('k198')}
         data-testid="reload-app"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -85,7 +86,7 @@
         class="top-icon"
         type="button"
         onclick={openSettings}
-        aria-label="設定・バックアップ・移行を開く"
+        aria-label={t('k294')}
         data-testid="open-settings"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

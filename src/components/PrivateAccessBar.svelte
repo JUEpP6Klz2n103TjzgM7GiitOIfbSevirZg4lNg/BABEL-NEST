@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { tap } from '../lib/tap';
 
@@ -36,7 +37,7 @@
     event.preventDefault();
     if (busy) return;
     if (!password) {
-      error = 'パスワードを入力してください。';
+      error = t('k144');
       return;
     }
     busy = true;
@@ -44,7 +45,7 @@
     try {
       const ok = await app.unlockPrivateWithPassword(password);
       if (!ok) {
-        error = 'パスワードが違います。';
+        error = t('k142');
         password = '';
         return;
       }
@@ -63,7 +64,7 @@
     try {
       const ok = await app.unlockPrivateWithBiometric();
       if (!ok) {
-        error = 'パスキーで解除できませんでした。';
+        error = t('k137');
         return;
       }
       unlockOpen = false;
@@ -88,15 +89,15 @@
     type="button"
     onclick={openUnlock}
     aria-pressed={app.privateView}
-    title={app.privateView ? '非表示アイテムを表示中' : undefined}
+    title={app.privateView ? t('k321') : undefined}
     data-testid="private-toggle"
   >
     {#if app.privateView}
-      通常に戻る
+      {t('k306')}
     {:else if app.hasPrivacyProtection}
-      非表示（ロック中）
+      {t('k325')}
     {:else}
-      非表示 ({hiddenCount})
+      {t('k317', { n: hiddenCount })}
     {/if}
   </button>
 </div>
@@ -111,13 +112,13 @@
       data-testid="private-unlock"
     >
       <header class="unlock-head">
-        <span class="eyebrow">非表示アイテム</span>
-        <h3 id="unlock-title">非表示アイテムを開く</h3>
+        <span class="eyebrow">{t('k319')}</span>
+        <h3 id="unlock-title">{t('k322')}</h3>
       </header>
       {#if app.hasPrivacyPassword}
         <form class="unlock-body" onsubmit={submitPassword}>
           <label class="field">
-            <span class="field-label">パスワード</span>
+            <span class="field-label">{t('k141')}</span>
             <input
               class="input"
               type="password"
@@ -130,7 +131,7 @@
           {#if error}<p class="form-error" role="alert" data-testid="private-unlock-error">{error}</p>{/if}
           <div class="unlock-actions">
             <button class="btn btn-primary btn-sm" type="submit" disabled={busy} data-testid="private-unlock-submit">
-              解除
+              {t('k290')}
             </button>
             {#if app.hasPrivacyBiometric}
               <button
@@ -140,10 +141,10 @@
                 disabled={busy}
                 data-testid="private-biometric"
               >
-                パスキー
+                {t('k135')}
               </button>
             {/if}
-            <button class="btn btn-sm" type="button" onclick={cancel}>キャンセル</button>
+            <button class="btn btn-sm" type="button" onclick={cancel}>{t('k98')}</button>
           </div>
         </form>
       {:else if app.hasPrivacyBiometric}
@@ -157,9 +158,9 @@
               disabled={busy}
               data-testid="private-biometric"
             >
-              パスキーで解除
+              {t('k136')}
             </button>
-            <button class="btn btn-sm" type="button" onclick={cancel}>キャンセル</button>
+            <button class="btn btn-sm" type="button" onclick={cancel}>{t('k98')}</button>
           </div>
         </div>
       {/if}

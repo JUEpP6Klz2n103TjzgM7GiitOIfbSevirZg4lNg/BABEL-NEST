@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
 
   let {
@@ -13,8 +14,8 @@
 </script>
 
 {#if suggestions.length > 0}
-  <div class="tag-suggest" role="group" aria-label="既存タグを流用">
-    <span class="suggest-label">タグ候補</span>
+  <div class="tag-suggest" role="group" aria-label={t('k243')}>
+    <span class="suggest-label">{t('k122')}</span>
     <div class="suggest-chips">
       {#each suggestions as tag (tag)}
         <button

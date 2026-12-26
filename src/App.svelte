@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './lib/i18n.svelte';
   import { onMount, tick } from 'svelte';
   import { app } from './lib/store.svelte';
   import { parseInvite } from './lib/invite';
@@ -136,7 +137,7 @@
         pendingInviteInput = '__legacy_link__';
         pendingInviteKey += 1;
         syncOpen = true;
-        app.notify('旧形式の同期リンクは使えません。新しい招待を発行してください。', 'info', 5000);
+        app.notify(t('k244'), 'info', 5000);
         return;
       }
       if (hash.startsWith('#add?') || hash.startsWith('#save?')) {
@@ -144,7 +145,7 @@
         clearHash();
         if (!draft) {
           if (hash.startsWith('#save?')) document.documentElement.dataset.saveResult = 'error';
-          else app.notify('URLを読み取れませんでした。', 'error');
+          else app.notify(t('k41'), 'error');
           return;
         }
         if (hash.startsWith('#save?')) {
@@ -185,7 +186,7 @@
   <title>BABEL NEST // Bookmark &amp; Reading Terminal</title>
 </svelte:head>
 
-<a class="skip-link" href="#main">本文へスキップ</a>
+<a class="skip-link" href="#main">{t('k259')}</a>
 
 <div class="app-shell">
   <Header onopen={openSync} onset={openSettings} />
@@ -198,10 +199,10 @@
           <span class="fatal-code">E-INIT</span>
         </div>
         <div class="fatal-body">
-          <p class="fatal-title">BABEL NESTを起動できませんでした</p>
+          <p class="fatal-title">{t('k23')}</p>
           <p class="fatal-desc">{app.fatalError}</p>
           <button class="btn btn-primary" type="button" onclick={() => location.reload()}>
-            [ 再読み込み ]
+            {t('k198')}
           </button>
         </div>
       </section>
@@ -215,9 +216,9 @@
           <div class="boot-glyph" aria-hidden="true">
             <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
-          <p class="boot-title">Rustコアと索引を読み込んでいます<span class="boot-cursor">_</span></p>
+          <p class="boot-title">{t('k38')}<span class="boot-cursor">_</span></p>
           <p class="boot-desc">
-            復元中...
+            {t('k229')}
           </p>
         </div>
       </section>
@@ -226,7 +227,7 @@
 
       <div class="workspace">
         <div class="primary">
-          <div class="tabs" role="tablist" aria-label="ライブラリ">
+          <div class="tabs" role="tablist" aria-label={t('k167')}>
             <button
               class={{ tab: true, 'is-active': tab === 'bookmarks' }}
               id="tab-bookmarks"
@@ -239,7 +240,7 @@
               onkeydown={(event) => onTabKeydown(event, 'bookmarks')}
               data-testid="tab-bookmarks"
             >
-              <span class="tab-label">ブックマーク</span>
+              <span class="tab-label">{t('k150')}</span>
               <span class="tab-count">{pad(bookmarkCount)}</span>
             </button>
             <button
@@ -254,7 +255,7 @@
               onkeydown={(event) => onTabKeydown(event, 'reading')}
               data-testid="tab-reading"
             >
-              <span class="tab-label">リーディング</span>
+              <span class="tab-label">{t('k172')}</span>
               <span class="tab-count">{pad(readingCount)}</span>
             </button>
           </div>

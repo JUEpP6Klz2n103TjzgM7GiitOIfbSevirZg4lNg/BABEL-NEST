@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { app, type ThemeMode } from '../lib/store.svelte';
+  import { i18n, t } from '../lib/i18n.svelte';
   import { tap } from '../lib/tap';
   import { CLIENT_CERT_SHA256, CLIENT_PACKAGE } from '../lib/client-info';
   import ColorPicker from './ColorPicker.svelte';
@@ -21,10 +22,10 @@
   let { onclose }: { onclose: () => void } = $props();
 
   const THEMES: Array<{ id: ThemeMode; label: string }> = [
-    { id: 'default', label: 'デフォルト' },
-    { id: 'dark', label: 'ダーク' },
-    { id: 'light', label: 'ライト' },
-    { id: 'black', label: '完全な黒' },
+    { id: 'default', label: 'k126' },
+    { id: 'dark', label: 'k124' },
+    { id: 'light', label: 'k166' },
+    { id: 'black', label: 'k223' },
   ];
   const ACCENTS = ['#8ab4f8', '#38bdf8', '#a78bfa', '#f472b6', '#f59e0b', '#ef4444', '#e5e7eb'];
   const isAndroid = /Android/i.test(navigator.userAgent);
@@ -41,7 +42,7 @@
   let privacyBusy = $state(false);
   let passwordArm = $state(false);
   let biometricArm = $state(false);
-  const RESET_LABELS = ['重大な操作', '本当に初期化しますか？', '後悔しませんね？'];
+  const RESET_LABELS = ['k311', 'k258', 'k228'];
   let resetStep = $state(0);
   let resetBusy = $state(false);
   let resetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -124,11 +125,11 @@
         const name = `babel-nest-backup-${stamp()}.json`;
         downloadTextFile(name, serializeBackup(data), 'application/json');
         generatedPassword = '';
-        backupMessage = `平文バックアップ（${name}）を書き出しました。`;
+        backupMessage = t('k227', { name });
       } else {
         const password = passwordMode === 'auto' ? generateBackupPassword() : customPassword;
         if (passwordMode === 'custom' && password.length < 6) {
-          backupError = '6文字以上にしてください。';
+          backupError = t('k12');
           return;
         }
         const envelope = await encryptBackupData(data, password);
@@ -137,11 +138,11 @@
         generatedPassword = passwordMode === 'auto' ? password : '';
         backupMessage =
           passwordMode === 'auto'
-            ? `暗号化バックアップ（${name}）を書き出しました。パスワードを控えてください。`
-            : `暗号化バックアップ（${name}）を書き出しました。`;
+            ? t('k248', { name })
+            : t('k247', { name });
       }
     } catch {
-      backupError = 'バックアップを書き出せませんでした。';
+      backupError = t('k131');
     } finally {
       backupBusy = false;
     }
@@ -152,9 +153,9 @@
     tap();
     try {
       await navigator.clipboard.writeText(generatedPassword);
-      app.notify('コピーしました。', 'ok');
+      app.notify(t('k105'), 'ok');
     } catch {
-      app.notify('コピーできません。パスワードを控えてください。', 'error');
+      app.notify(t('k106'), 'error');
     }
   }
 
@@ -172,7 +173,7 @@
       const value = parseBackupJson(text);
       pendingBackup = { fileName: file.name, value };
     } catch {
-      importError = 'バックアップを読み込めませんでした。';
+      importError = t('k132');
     }
   }
 
@@ -237,23 +238,23 @@
       let data: NeonmarkBackup;
       if (isEncryptedBackup(pendingBackup.value)) {
         if (!importPassword) {
-          importError = 'パスワードを入力してください。';
+          importError = t('k144');
           return;
         }
         try {
           data = await decryptBackupData(pendingBackup.value, importPassword);
         } catch {
-          importError = 'パスワードが違うか破損しています。';
+          importError = t('k143');
           return;
         }
       } else {
         data = pendingBackup.value;
       }
       const counts = applyBackupData(data);
-      importMessage = `ブックマーク ${counts.bookmarks} 件、リーディング ${counts.reading} 件を追加（スキップ ${counts.skipped}）。`;
+      importMessage = t('k151', { b: counts.bookmarks, r: counts.reading, s: counts.skipped });
       pendingBackup = null;
       importPassword = '';
-      app.notify('読込しました。', 'ok');
+      app.notify(t('k301'), 'ok');
     } finally {
       importBusy = false;
     }
@@ -284,10 +285,10 @@
           skipped += 1;
         }
       }
-      importMessage = `ブラウザのブックマークHTMLから ${added} 件を追加（重複 ${skipped}）。`;
-      app.notify('ブックマークを読込しました。', 'ok');
+      importMessage = t('k159', { added, skipped });
+      app.notify(t('k156'), 'ok');
     } catch {
-      importError = 'ブックマークHTMLを読み込めませんでした。';
+      importError = t('k152');
     }
   }
 
@@ -295,8 +296,8 @@
     tap();
     const name = `babel-nest-bookmarks-${stamp()}.html`;
     downloadTextFile(name, buildBrowserBookmarkHtml(buildBackupData()), 'text/html;charset=utf-8');
-    importMessage = `HTML（${name}）を書き出しました。`;
-    app.notify('書き出しました。', 'ok');
+    importMessage = t('k30', { name });
+    app.notify(t('k252'), 'ok');
   }
 
   async function savePassword(): Promise<void> {
@@ -304,24 +305,24 @@
     privacyError = null;
     privacyMessage = null;
     if (newPassword.length < 4) {
-      privacyError = '4文字以上にしてください。';
+      privacyError = t('k9');
       return;
     }
     if (newPassword !== confirmPassword) {
-      privacyError = '確認用パスワードが一致しません。';
+      privacyError = t('k274');
       return;
     }
     privacyBusy = true;
     try {
       const ok = await app.setPrivacyPassword(newPassword);
       if (!ok) {
-        privacyError = 'パスワードを設定できませんでした。';
+        privacyError = t('k145');
         return;
       }
       newPassword = '';
       confirmPassword = '';
       passwordArm = false;
-      privacyMessage = '非表示アイテムのパスワードを設定しました。';
+      privacyMessage = t('k320');
     } finally {
       privacyBusy = false;
     }
@@ -337,7 +338,7 @@
     try {
       await app.setPrivacyPassword(null);
       passwordArm = false;
-      privacyMessage = 'パスワード保護を解除しました。';
+      privacyMessage = t('k147');
     } finally {
       privacyBusy = false;
     }
@@ -354,17 +355,17 @@
       }
       app.disablePrivacyBiometric();
       biometricArm = false;
-      privacyMessage = 'パスキーによる保護を解除しました。';
+      privacyMessage = t('k138');
       return;
     }
     privacyBusy = true;
     try {
       const ok = await app.enablePrivacyBiometric();
       if (!ok) {
-        privacyError = 'パスキーを利用できないか、登録がキャンセルされました。';
+        privacyError = t('k139');
         return;
       }
-      privacyMessage = 'パスキーを登録しました。';
+      privacyMessage = t('k140');
     } finally {
       privacyBusy = false;
     }
@@ -427,7 +428,7 @@
         clientCopyTimer = undefined;
       }, 2200);
     } catch {
-      app.notify('コピーできませんでした。', 'error');
+      app.notify(t('k107'), 'error');
     }
   }
 
@@ -459,11 +460,11 @@
   >
     <header class="settings-head">
       <div class="head-text">
-        <span class="eyebrow">設定</span>
-        <h2 id="settings-title">設定とバックアップ</h2>
+        <span class="eyebrow">{t('k292')}</span>
+        <h2 id="settings-title">{t('k293')}</h2>
       </div>
       <button class="btn btn-sm settings-close" type="button" onclick={close} data-testid="settings-close">
-        閉じる ×
+        {t('k314')}
       </button>
     </header>
 
@@ -471,17 +472,42 @@
       {#if app.canInstall}
         <div class="install-row">
           <button class="btn btn-sm btn-primary" type="button" onclick={() => void app.promptInstall()} data-testid="install-app">
-            + インストール
+            {t('k0')}
           </button>
-          <span class="hint">ホーム画面に追加すると速く起動できます。</span>
+          <span class="hint">{t('k165')}</span>
         </div>
       {/if}
       <!-- Appearance -->
       <section class="settings-section" aria-labelledby="settings-appearance">
-        <h3 id="settings-appearance">外観</h3>
+        <h3 id="settings-appearance">{t('k221')}</h3>
         <div class="row">
-          <span class="row-label">テーマ</span>
-          <div class="segmented" role="group" aria-label="テーマ">
+          <span class="row-label">{t('k291')}</span>
+          <div class="segmented" role="group" aria-label={t('k291')}>
+            <button
+              class={{ 'seg-btn': true, 'is-active': i18n.lang === 'ja' }}
+              type="button"
+              lang="ja"
+              onclick={() => { tap(); app.setLanguage('ja'); }}
+              aria-pressed={i18n.lang === 'ja'}
+              data-testid="language-ja"
+            >
+              日本語
+            </button>
+            <button
+              class={{ 'seg-btn': true, 'is-active': i18n.lang === 'en' }}
+              type="button"
+              lang="en"
+              onclick={() => { tap(); app.setLanguage('en'); }}
+              aria-pressed={i18n.lang === 'en'}
+              data-testid="language-en"
+            >
+              English
+            </button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="row-label">{t('k125')}</span>
+          <div class="segmented" role="group" aria-label={t('k125')}>
             {#each THEMES as item (item.id)}
               <button
                 class={{ 'seg-btn': true, 'is-active': app.theme === item.id }}
@@ -493,13 +519,13 @@
                 aria-pressed={app.theme === item.id}
                 data-testid={`theme-${item.id}`}
               >
-                {item.label}
+                {t(item.label)}
               </button>
             {/each}
           </div>
         </div>
         <div class="row">
-          <span class="row-label">アクセントカラー</span>
+          <span class="row-label">{t('k79')}</span>
           <div class="accent-row">
             <div class="swatches">
               {#each ACCENTS as color (color)}
@@ -511,7 +537,7 @@
                     tap();
                     app.setAccent(color);
                   }}
-                  aria-label={`アクセントカラー ${color}`}
+                  aria-label={t('k80', { color })}
                   aria-pressed={app.accent === color}
                   data-testid="accent-preset"
                 ></button>
@@ -522,12 +548,12 @@
               type="button"
               onclick={() => {
                 tap();
-                if (!app.useSystemAccent()) app.notify('端末カラーを取得できませんでした。', 'error');
+                if (!app.useSystemAccent()) app.notify(t('k277'), 'error');
               }}
               data-testid="accent-system"
             >
               <span class="system-dot" aria-hidden="true"></span>
-              端末カラー
+              {t('k276')}
             </button>
             <button
               class="accent-action"
@@ -539,7 +565,7 @@
               }}
               data-testid="accent-custom"
             >
-              カスタム
+              {t('k88')}
             </button>
             <span class="mono">{app.accent}</span>
           </div>
@@ -548,8 +574,8 @@
 
       <!-- Link behavior -->
       <section class="settings-section" aria-labelledby="settings-links">
-        <h3 id="settings-links">リンクの開き方</h3>
-        <div class="segmented wide" role="group" aria-label="PWAでのリンクの開き方">
+        <h3 id="settings-links">{t('k171')}</h3>
+        <div class="segmented wide" role="group" aria-label={t('k33')}>
           <button
             class={{ 'seg-btn': true, 'is-active': app.linkMode === 'external' }}
             type="button"
@@ -560,7 +586,7 @@
             aria-pressed={app.linkMode === 'external'}
             data-testid="link-mode-external"
           >
-            デフォルトのブラウザ
+            {t('k127')}
           </button>
           <button
             class={{ 'seg-btn': true, 'is-active': app.linkMode === 'in-app' }}
@@ -572,54 +598,54 @@
             aria-pressed={app.linkMode === 'in-app'}
             data-testid="link-mode-in-app"
           >
-            アプリ内
+            {t('k83')}
           </button>
         </div>
         {#if isAndroid}
           <p class="hint">
-            AndroidではBABEL NEST拡張クライアント経由で既定のブラウザを開きます。
+            {t('k19')}
           </p>
         {/if}
       </section>
 
       {#if isAndroid}
         <section class="settings-section" aria-labelledby="settings-client">
-          <h3 id="settings-client">Android拡張クライアント</h3>
-          <p class="hint">共有メニューから自動保存するためのAPKです。</p>
+          <h3 id="settings-client">{t('k20')}</h3>
+          <p class="hint">{t('k196')}</p>
           <div class="download-row">
-            <a class="btn btn-sm btn-primary" href="/downloads/babel-nest-client.apk" download data-testid="download-client">APKをダウンロード</a>
-            <button class="btn btn-sm" type="button" onclick={() => { tap(); app.clearToasts(); clientCopied = false; clientInfoOpen = true; }} data-testid="client-verification-open">署名を確認</button>
+            <a class="btn btn-sm btn-primary" href="/downloads/babel-nest-client.apk" download data-testid="download-client">{t('k17')}</a>
+            <button class="btn btn-sm" type="button" onclick={() => { tap(); app.clearToasts(); clientCopied = false; clientInfoOpen = true; }} data-testid="client-verification-open">{t('k281')}</button>
           </div>
         </section>
       {/if}
       {#if !isMobile}
         <section class="settings-section" aria-labelledby="settings-extension">
           <h3 id="settings-extension">BABEL NEST Extension</h3>
-          <p class="hint">Chrome / Edge / Firefox用の保存拡張（ZIP）です。</p>
+          <p class="hint">{t('k27')}</p>
           <div class="download-row">
-            <a class="btn btn-sm btn-primary" href="/downloads/babel-nest-extension.zip" download data-testid="download-extension">拡張機能をダウンロード</a>
-            <a class="btn btn-sm" href="/downloads/babel-nest-extension-firefox.zip" download data-testid="download-extension-firefox">Firefox用をダウンロード</a>
+            <a class="btn btn-sm btn-primary" href="/downloads/babel-nest-extension.zip" download data-testid="download-extension">{t('k238')}</a>
+            <a class="btn btn-sm" href="/downloads/babel-nest-extension-firefox.zip" download data-testid="download-extension-firefox">{t('k29')}</a>
           </div>
         </section>
       {/if}
 
       <!-- Privacy -->
       <section class="settings-section" aria-labelledby="settings-privacy">
-        <h3 id="settings-privacy">プライバシー</h3>
+        <h3 id="settings-privacy">{t('k160')}</h3>
         <p class="hint">
-          非表示項目は通常UIから除外されます。
+          {t('k324')}
         </p>
         {#if privacyError}<p class="form-error" role="alert" data-testid="privacy-error">{privacyError}</p>{/if}
         {#if privacyMessage}<p class="success-note" role="status" data-testid="privacy-message">{privacyMessage}</p>{/if}
 
         <div class="subblock">
           <div class="subhead">
-            <strong>パスワード保護</strong>
-            <span class="state">{app.hasPrivacyPassword ? '設定済み' : '未設定'}</span>
+            <strong>{t('k146')}</strong>
+            <span class="state">{t(app.hasPrivacyPassword ? 'k338' : 'k255')}</span>
           </div>
           <form class="inline-form" onsubmit={(event) => { event.preventDefault(); void savePassword(); }}>
             <label class="field">
-              <span class="field-label">新パスワード（4文字以上）</span>
+              <span class="field-label">{t('k241')}</span>
               <input
                 class="input"
                 type="password"
@@ -629,7 +655,7 @@
               />
             </label>
             <label class="field">
-              <span class="field-label">確認</span>
+              <span class="field-label">{t('k273')}</span>
               <input
                 class="input"
                 type="password"
@@ -639,7 +665,7 @@
               />
             </label>
             <button class="btn btn-sm btn-primary" type="submit" disabled={privacyBusy} data-testid="privacy-set-password">
-              [ {app.hasPrivacyPassword ? 'パスワードを変更' : 'パスワードを設定'} ]
+              [ {t(app.hasPrivacyPassword ? 'k339' : 'k340')} ]
             </button>
           </form>
           {#if app.hasPrivacyPassword}
@@ -649,17 +675,17 @@
               onclick={() => void removePassword()}
               data-testid="privacy-remove-password"
             >
-              {passwordArm ? '[ もう一度押してパスワード保護を解除 ]' : '[ パスワード保護を解除 ]'}
+              {t(passwordArm ? 'k341' : 'k342')}
             </button>
           {/if}
         </div>
 
         <div class="subblock">
           <div class="subhead">
-            <strong>パスキー</strong>
-            <span class="state">{app.hasPrivacyBiometric ? '登録済み' : '未登録'}</span>
+            <strong>{t('k135')}</strong>
+            <span class="state">{t(app.hasPrivacyBiometric ? 'k343' : 'k344')}</span>
           </div>
-          <p class="hint">対応端末のみ登録可能。</p>
+          <p class="hint">{t('k224')}</p>
           <button
             class={{ btn: true, 'btn-sm': true, 'btn-danger': app.hasPrivacyBiometric && biometricArm, 'is-armed': app.hasPrivacyBiometric && biometricArm }}
             type="button"
@@ -668,19 +694,19 @@
             data-testid="privacy-biometric-toggle"
           >
             {#if app.hasPrivacyBiometric}
-              {biometricArm ? '[ もう一度押してパスキーを解除 ]' : '[ パスキーを解除 ]'}
+              {t(biometricArm ? 'k345' : 'k346')}
             {:else}
-              [ パスキーを登録 ]
+              {t('k49')}
             {/if}
           </button>
         </div>
 
         <div class="subblock">
           <div class="subhead">
-            <strong>タグの非表示</strong>
-            <span class="state">{app.allTags().length} 件</span>
+            <strong>{t('k118')}</strong>
+            <span class="state">{t('k62', { n: app.allTags().length })}</span>
           </div>
-          <p class="hint">非表示タグは通常の候補・一覧・検索から除外されます。</p>
+          <p class="hint">{t('k323')}</p>
           {#if app.allTags().length > 0}
             <div class="tag-manage">
               {#each app.allTags() as tag (tag)}
@@ -696,25 +722,25 @@
                   data-tag={tag}
                 >
                   <span>#{tag}</span>
-                  <small>{app.isTagHidden(tag) ? '非表示' : '表示'}</small>
+                  <small>{t(app.isTagHidden(tag) ? 'k316' : 'k331')}</small>
                 </button>
               {/each}
             </div>
           {:else}
-            <p class="hint">タグはまだありません。</p>
+            <p class="hint">{t('k120')}</p>
           {/if}
         </div>
       </section>
 
       <!-- Backup & migration -->
       <section class="settings-section" aria-labelledby="settings-backup">
-        <h3 id="settings-backup">バックアップと移行</h3>
+        <h3 id="settings-backup">{t('k129')}</h3>
         {#if backupError}<p class="form-error" role="alert" data-testid="backup-error">{backupError}</p>{/if}
         {#if backupMessage}<p class="success-note" role="status" data-testid="backup-message">{backupMessage}</p>{/if}
 
         <div class="subblock">
-          <div class="subhead"><strong>BABEL NESTバックアップを書き出す</strong></div>
-          <div class="segmented" role="group" aria-label="バックアップ形式">
+          <div class="subhead"><strong>{t('k24')}</strong></div>
+          <div class="segmented" role="group" aria-label={t('k133')}>
             <button
               class={{ 'seg-btn': true, 'is-active': backupMode === 'plain' }}
               type="button"
@@ -727,7 +753,7 @@
               aria-pressed={backupMode === 'plain'}
               data-testid="backup-mode-plain"
             >
-              平文 JSON
+              {t('k226')}
             </button>
             <button
               class={{ 'seg-btn': true, 'is-active': backupMode === 'encrypted' }}
@@ -741,11 +767,11 @@
               aria-pressed={backupMode === 'encrypted'}
               data-testid="backup-mode-encrypted"
             >
-              暗号化（パスワード）
+              {t('k249')}
             </button>
           </div>
           {#if backupMode === 'encrypted'}
-            <div class="segmented" role="group" aria-label="パスワード設定">
+            <div class="segmented" role="group" aria-label={t('k148')}>
               <button
                 class={{ 'seg-btn': true, 'is-active': passwordMode === 'auto' }}
                 type="button"
@@ -757,7 +783,7 @@
                 aria-pressed={passwordMode === 'auto'}
                 data-testid="backup-password-auto"
               >
-                自動生成
+                {t('k287')}
               </button>
               <button
                 class={{ 'seg-btn': true, 'is-active': passwordMode === 'custom' }}
@@ -770,12 +796,12 @@
                 aria-pressed={passwordMode === 'custom'}
                 data-testid="backup-password-custom"
               >
-                任意設定
+                {t('k186')}
               </button>
             </div>
             {#if passwordMode === 'custom'}
               <label class="field">
-                <span class="field-label">バックアップ用パスワード（6文字以上）</span>
+                <span class="field-label">{t('k134')}</span>
                 <input
                   class="input"
                   type="password"
@@ -785,7 +811,7 @@
                 />
               </label>
             {:else}
-              <p class="hint">紛失すると復号できません。</p>
+              <p class="hint">{t('k279')}</p>
             {/if}
           {/if}
           <div class="row-actions">
@@ -796,12 +822,12 @@
               disabled={backupBusy}
               data-testid="backup-export"
             >
-              [ バックアップを書き出す ]
+              {t('k48')}
             </button>
           </div>
           {#if generatedPassword}
             <div class="generated-password" data-testid="backup-generated-password">
-              <span class="auto-label">AUTO-GENERATED PASSWORD // 必ず控えてください</span>
+              <span class="auto-label">{t('k18')}</span>
               <code>{generatedPassword}</code>
               <button class="btn btn-sm" type="button" onclick={() => void copyGeneratedPassword()} data-testid="backup-copy-password">
                 [ COPY PASSWORD ]
@@ -811,7 +837,7 @@
         </div>
 
         <div class="subblock">
-          <div class="subhead"><strong>BABEL NESTバックアップを読み込む</strong></div>
+          <div class="subhead"><strong>{t('k25')}</strong></div>
           <input
             class="file-input"
             type="file"
@@ -821,14 +847,14 @@
           />
           {#if pendingBackup}
             <p class="hint">
-              選択: {pendingBackup.fileName}（{isEncryptedBackup(pendingBackup.value) ? '暗号化バックアップ' : '平文バックアップ'}）
+              {t('k309', { name: pendingBackup.fileName, kind: t(isEncryptedBackup(pendingBackup.value) ? 'k347' : 'k348') })}
               {#if !isEncryptedBackup(pendingBackup.value)}
-                — ブックマーク {pendingBackup.value.bookmarks.length} 件 / リーディング {pendingBackup.value.reading.length} 件
+                {t('k68', { b: pendingBackup.value.bookmarks.length, r: pendingBackup.value.reading.length })}
               {/if}
             </p>
             {#if isEncryptedBackup(pendingBackup.value)}
               <label class="field">
-                <span class="field-label">バックアップのパスワード</span>
+                <span class="field-label">{t('k130')}</span>
                 <input
                   class="input"
                   type="password"
@@ -845,7 +871,7 @@
               disabled={importBusy}
               data-testid="backup-import-run"
             >
-              [ このバックアップを追加 ]
+              {t('k45')}
             </button>
           {/if}
           {#if importError}<p class="form-error" role="alert" data-testid="import-error">{importError}</p>{/if}
@@ -853,8 +879,8 @@
         </div>
 
         <div class="subblock">
-          <div class="subhead"><strong>ブラウザとのブックマーク移行</strong></div>
-          <p class="hint">Netscape形式のHTMLに対応。</p>
+          <div class="subhead"><strong>{t('k158')}</strong></div>
+          <p class="hint">{t('k32')}</p>
           <input
             bind:this={browserInput}
             class="file-input"
@@ -873,7 +899,7 @@
               }}
               data-testid="browser-import-button"
             >
-              [ ブラウザからインポート ]
+              {t('k50')}
             </button>
             <button
               class="btn btn-sm"
@@ -881,11 +907,11 @@
               onclick={exportToBrowser}
               data-testid="browser-export"
             >
-              [ ブラウザへ書き出す（HTML） ]
+              {t('k51')}
             </button>
           </div>
           <p class="hint">
-            読み込めます。
+            {t('k296')}
           </p>
         </div>
       </section>
@@ -897,10 +923,10 @@
           if (!(event.currentTarget as HTMLDetailsElement).open) disarmReset();
         }}
       >
-        <summary>初期化</summary>
-        <section class="danger-section" aria-label="重大な操作" data-armed={resetStep > 0} data-step={resetStep}>
+        <summary>{t('k199')}</summary>
+        <section class="danger-section" aria-label={t('k311')} data-armed={resetStep > 0} data-step={resetStep}>
           <span class="danger-label" data-testid="reset-state">
-            {resetBusy ? '' : RESET_LABELS[resetStep]}
+            {resetBusy ? '' : t(RESET_LABELS[resetStep])}
           </span>
           <span class="reset-wrap">
             <button
@@ -908,10 +934,10 @@
               type="button"
               onclick={handleResetTap}
               disabled={resetBusy}
-              aria-label="アプリを初期化（3回クリック）"
+              aria-label={t('k82')}
               data-testid="hidden-reset"
             >
-              {resetBusy ? '初期化中...' : '初期化'}
+              {resetBusy ? t('k201') : t('k199')}
             </button>
           </span>
         </section>
@@ -930,7 +956,7 @@
       onclose={() => (accentPickerOpen = false)}
       onsystem={() => {
         accentPickerOpen = false;
-        if (!app.useSystemAccent()) app.notify('端末カラーを取得できませんでした。', 'error');
+        if (!app.useSystemAccent()) app.notify(t('k277'), 'error');
       }}
     />
   {/if}
@@ -949,25 +975,25 @@
       <div class="info-dialog" role="dialog" aria-modal="true" aria-labelledby="client-info-title" data-testid="client-verification-dialog">
         <header class="info-head">
           <div>
-            <span class="eyebrow">BABEL NEST拡張クライアント</span>
-            <h3 id="client-info-title">署名情報</h3>
+            <span class="eyebrow">{t('k26')}</span>
+            <h3 id="client-info-title">{t('k282')}</h3>
           </div>
-          <button class="info-close" type="button" onclick={() => { tap(); clientInfoOpen = false; clientCopied = false; }} aria-label="閉じる">×</button>
+          <button class="info-close" type="button" onclick={() => { tap(); clientInfoOpen = false; clientCopied = false; }} aria-label={t('k313')}>×</button>
         </header>
-        <p class="hint">AppVerifierの「Verify from clipboard」にコピーして貼り付けられます。</p>
+        <p class="hint">{t('k21')}</p>
         <div class="info-row">
-          <span>パッケージ</span>
+          <span>{t('k149')}</span>
           <code data-testid="client-package">{CLIENT_PACKAGE}</code>
         </div>
         <div class="info-row">
-          <span>署名証明書 SHA-256</span>
+          <span>{t('k283')}</span>
           <code data-testid="client-cert">{CLIENT_CERT_SHA256}</code>
         </div>
         <div class="info-actions">
           <button class="btn btn-sm btn-primary" type="button" onclick={() => void copyClientVerification()} data-testid="client-verification-copy">
-            {clientCopied ? 'コピーしました' : '検証情報をコピー'}
+            {clientCopied ? t('k104') : t('k263')}
           </button>
-          <button class="btn btn-sm" type="button" onclick={() => { tap(); clientInfoOpen = false; clientCopied = false; }}>閉じる</button>
+          <button class="btn btn-sm" type="button" onclick={() => { tap(); clientInfoOpen = false; clientCopied = false; }}>{t('k313')}</button>
         </div>
       </div>
     </div>

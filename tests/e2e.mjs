@@ -1337,16 +1337,24 @@ async function testPhase4(browser) {
     // Non-PWA browser: in-app mode is stored, but links keep normal new-tab behavior.
     await page.click('[data-testid="link-mode-in-app"]');
     assertEqual(await page.locator('[data-testid="link-mode-in-app"]').getAttribute('aria-pressed'), 'true', 'in-app mode selectable');
+    await page.click('[data-testid="language-en"]');
+    await page.waitForFunction(() => document.querySelector('#settings-title')?.textContent === 'Settings & backup');
+    assertEqual(await page.evaluate(() => document.documentElement.lang), 'en', 'English language applied');
+    assertEqual(await page.locator('#settings-title').innerText(), 'Settings & backup', 'settings title is translated to English');
     await page.click('[data-testid="settings-close"]');
     assertEqual(await page.locator('[data-testid="bookmark-item-title"]:visible').getAttribute('target'), '_blank', 'non-PWA browser keeps new-tab behavior');
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('[data-testid="bookmark-item"]');
     appearance = await page.evaluate(() => ({
       theme: document.documentElement.dataset.theme,
+      lang: document.documentElement.lang,
       accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
       settings: JSON.parse(localStorage.getItem('neonmark.settings.v1') ?? '{}'),
     }));
     assertEqual(appearance.theme, 'dark', 'theme survives reload');
+    assertEqual(appearance.lang, 'en', 'English language survives reload');
+    assertEqual(appearance.settings.language, 'en', 'language selection is persisted');
+    assertEqual(await page.locator('.tab-label').first().innerText(), 'Bookmarks', 'English UI renders after reload');
     assertEqual(appearance.accent, '#ff00aa', 'accent survives reload');
     assertEqual(appearance.settings.linkMode, 'in-app', 'link mode persists');
     assertEqual(await page.locator('[data-testid="bookmark-item-title"]:visible').getAttribute('target'), '_blank', 'non-PWA link target remains _blank after reload');

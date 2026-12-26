@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import { app } from '../lib/store.svelte';
+  import { t } from '../lib/i18n.svelte';
   import { formatDate, formatTime, parseTagInput, safeHref } from '../lib/format';
   import { EXPIRY_OPTIONS, expiresAtFromMinutes, formatExpiresAt } from '../lib/expiry';
   import { tap } from '../lib/tap';
@@ -134,7 +135,7 @@
     editError = null;
     const result = app.updateBookmark(bookmark.id, editUrl, editTitle, parseTagInput(editTags));
     if (!result.ok) {
-      editError = result.error ?? 'ブックマークを更新できませんでした。';
+      editError = result.error ?? t('k154');
       return;
     }
     app.setHidden(bookmark.id, editHidden);
@@ -142,7 +143,7 @@
       app.setExpiresAt(bookmark.id, expiresAtFromMinutes(editExpiryMinutes));
     }
     editingId = null;
-    app.notify('更新しました。', 'ok');
+    app.notify(t('k250'), 'ok');
   }
 
   function toggleEditTag(tag: string): void {
@@ -157,7 +158,7 @@
     tap();
     const next = !app.isHidden(bookmark.id);
     app.setHidden(bookmark.id, next);
-    app.notify(next ? '非表示にしました。' : '通常表示に戻しました。', 'info');
+    app.notify(t(next ? 'k327' : 'k328'), 'info');
   }
 
   function cancelConfirm(): void {
@@ -172,8 +173,8 @@
     if (confirmId === bookmark.id) {
       cancelConfirm();
       const result = app.deleteBookmark(bookmark.id);
-      if (result.ok) app.notify('削除しました。', 'ok');
-      else app.notify(result.error ?? '削除に失敗しました。', 'error');
+      if (result.ok) app.notify(t('k202'), 'ok');
+      else app.notify(result.error ?? t('k203'), 'error');
       return;
     }
     if (confirmTimer) clearTimeout(confirmTimer);
@@ -190,8 +191,8 @@
     if (existing) {
       app.notify(
         existing.completedAt !== null
-          ? 'このURLはリーディングリストで読了済みです。'
-          : 'このURLはすでにリーディングリストにあります。',
+          ? t('k71')
+          : t('k70'),
         'info',
       );
       return;
@@ -201,8 +202,8 @@
       hidden: meta?.hidden === true,
       expiresAt: meta?.expiresAt ?? null,
     });
-    if (result.ok) app.notify('追加しました。', 'ok');
-    else app.notify(result.error ?? '追加に失敗しました。', 'error');
+    if (result.ok) app.notify(t('k302'), 'ok');
+    else app.notify(result.error ?? t('k304'), 'error');
   }
 
   onDestroy(() => {
@@ -215,7 +216,7 @@
 
   <div class="list-toolbar">
     <label class="field search-field">
-      <span class="field-label">検索</span>
+      <span class="field-label">{t('k260')}</span>
       <span class="search-box">
         <svg class="search-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
           <circle cx="8.5" cy="8.5" r="4.5"></circle>
@@ -224,7 +225,7 @@
         <input
           class="input search-input"
           type="search"
-          placeholder="ブックマークを検索 (/)"
+          placeholder={t('k155')}
           autocomplete="off"
           spellcheck="false"
           bind:value={search}
@@ -233,18 +234,18 @@
       </span>
     </label>
     <label class="field sort-field">
-      <span class="field-label">並び順</span>
+      <span class="field-label">{t('k184')}</span>
       <select class="input" bind:value={sort} data-testid="bookmark-sort">
-        <option value="newest">新しい順</option>
-        <option value="oldest">古い順</option>
-        <option value="title">タイトル順</option>
+        <option value="newest">{t('k240')}</option>
+        <option value="oldest">{t('k204')}</option>
+        <option value="title">{t('k110')}</option>
       </select>
     </label>
     <PrivateAccessBar />
     <ViewToggle mode={viewMode} onchange={setViewMode} prefix="bookmark" />
   </div>
 
-  <div class="tag-filter" role="group" aria-label="タグで絞り込み">
+  <div class="tag-filter" role="group" aria-label={t('k114')}>
     <button
       class={{ chip: true, 'is-active': !activeTag }}
       type="button"
@@ -253,7 +254,7 @@
         tagFilter = '';
       }}
     >
-      すべて <span class="count">{pad(bookmarks.length)}</span>
+      {t('k76')} <span class="count">{pad(bookmarks.length)}</span>
     </button>
     <button
       class={{ chip: true, 'is-active': activeTag === '__untagged__' }}
@@ -265,7 +266,7 @@
       aria-pressed={activeTag === '__untagged__'}
       data-testid="tag-chip-untagged"
     >
-      タグなし <span class="count">{pad(untaggedCount)}</span>
+      {t('k115')} <span class="count">{pad(untaggedCount)}</span>
     </button>
     {#each tagCounts as [tag, count] (tag)}
       <button
@@ -282,22 +283,22 @@
 
   <div class="list-meta">
     <span>
-      <strong>{pad(filtered.length)}</strong> / {pad(bookmarks.length)} 件
-      {#if activeTag}<span class="meta-tag">/ {activeTag === '__untagged__' ? 'タグなし' : `#${activeTag}`}</span>{/if}
+      <strong>{pad(filtered.length)}</strong> / {pad(bookmarks.length)} {t('k185')}
+      {#if activeTag}<span class="meta-tag">/ {activeTag === '__untagged__' ? t('k115') : `#${activeTag}`}</span>{/if}
     </span>
     {#if hasFilters}
-      <button class="reset-link" type="button" onclick={resetFilters}>リセット</button>
+      <button class="reset-link" type="button" onclick={resetFilters}>{t('k170')}</button>
     {/if}
   </div>
 
   {#if filtered.length === 0}
     <div class="empty-state" data-testid="bookmark-empty">
       {#if bookmarks.length === 0}
-        <span class="empty-title">ブックマークはまだありません</span>
-        <span class="empty-hint">URLを追加すると、ここに表示されます。</span>
+        <span class="empty-title">{t('k153')}</span>
+        <span class="empty-hint">{t('k43')}</span>
       {:else}
-        <span class="empty-title">一致するブックマークがありません</span>
-        <span class="empty-hint">検索語やフィルターを変更してください。</span>
+        <span class="empty-title">{t('k182')}</span>
+        <span class="empty-hint">{t('k261')}</span>
       {/if}
     </div>
   {:else}
@@ -323,7 +324,7 @@
             >
               <div class="edit-head">
                 <span class="row-index" aria-hidden="true">{pad(index + 1)}</span>
-                <span class="edit-label">編集</span>
+                <span class="edit-label">{t('k280')}</span>
               </div>
               <div class="edit-grid">
                 <label class="field edit-url">
@@ -342,7 +343,7 @@
                   />
                 </label>
                 <label class="field edit-title">
-                  <span class="field-label">タイトル</span>
+                  <span class="field-label">{t('k109')}</span>
                   <input
                     class="input"
                     type="text"
@@ -353,7 +354,7 @@
                   />
                 </label>
                 <label class="field edit-tags">
-                  <span class="field-label">タグ</span>
+                  <span class="field-label">{t('k111')}</span>
                   <input
                     class="input"
                     type="text"
@@ -370,14 +371,14 @@
               <div class="edit-options">
                 <label class="inline-check">
                   <input type="checkbox" bind:checked={editHidden} data-testid="bookmark-edit-hidden" />
-                  <span>非表示</span>
+                  <span>{t('k316')}</span>
                 </label>
                 <label class="inline-field">
-                  <span>自動消去</span>
+                  <span>{t('k285')}</span>
                   <select class="input input-compact" bind:value={editExpiryMinutes} data-testid="bookmark-edit-expiry">
-                    <option value={-1}>変更しない</option>
+                    <option value={-1}>{t('k219')}</option>
                     {#each EXPIRY_OPTIONS as option (option.minutes)}
-                      <option value={option.minutes}>{option.label}</option>
+                      <option value={option.minutes}>{t(option.label)}</option>
                     {/each}
                   </select>
                 </label>
@@ -386,13 +387,13 @@
                 <p class="form-error" role="alert" data-testid="bookmark-edit-error">{editError}</p>
               {/if}
               <div class="edit-actions">
-                <span class="edit-hint">Escでキャンセル</span>
+                <span class="edit-hint">{t('k28')}</span>
                 <div class="edit-buttons">
                   <button class="btn btn-sm btn-ghost" type="button" onclick={cancelEdit}>
-                    キャンセル
+                    {t('k98')}
                   </button>
                   <button class="btn btn-sm btn-primary" type="submit" data-testid="bookmark-edit-save">
-                    保存
+                    {t('k189')}
                   </button>
                 </div>
               </div>
@@ -419,8 +420,8 @@
                     tap();
                     app.openShare(bookmark.url, bookmark.title);
                   }}
-                  aria-label={`${bookmark.title} を共有`}
-                  title="共有 / QRコード"
+                  aria-label={t('k65', { title: bookmark.title })}
+                  title={t('k193')}
                   data-testid="bookmark-share"
                 >
                   <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -432,9 +433,9 @@
                 </button>
               </div>
               <div class="row-flags">
-                {#if app.meta[bookmark.id]?.hidden}<span class="row-flag private">非表示</span>{/if}
+                {#if app.meta[bookmark.id]?.hidden}<span class="row-flag private">{t('k316')}</span>{/if}
                 {#if app.meta[bookmark.id]?.expiresAt}
-                  <span class="row-flag expiry">自動消去 {formatExpiresAt(app.meta[bookmark.id]!.expiresAt!)}</span>
+                  <span class="row-flag expiry">{t('k286', { date: formatExpiresAt(app.meta[bookmark.id]!.expiresAt!) })}</span>
                 {/if}
               </div>
               {#if bookmark.tags.some((tag) => app.privateView || !app.isTagHidden(tag))}
@@ -444,7 +445,7 @@
                       type="button"
                       class={{ tag: true, 'is-active': activeTag === tag }}
                       onclick={() => toggleTag(tag)}
-                      aria-label={`タグ ${tag} で絞り込み`}
+                      aria-label={t('k113', { tag })}
                       aria-pressed={activeTag === tag}
                     >
                       {tag}
@@ -457,7 +458,7 @@
               <time
                 class="row-date"
                 datetime={new Date(bookmark.createdAt).toISOString()}
-                title={`作成: ${formatDate(bookmark.createdAt)} ${formatTime(bookmark.createdAt)}`}
+                title={t('k187', { date: formatDate(bookmark.createdAt), time: formatTime(bookmark.createdAt) })}
               >
                 ADDED {formatDate(bookmark.createdAt)}
               </time>
@@ -466,28 +467,28 @@
                   class="btn btn-sm"
                   type="button"
                   onclick={() => addToReading(bookmark)}
-                  title="リーディングリストに追加"
+                  title={t('k174')}
                   data-testid="bookmark-add-reading"
                 >
-                  + 読む
+                  {t('k1')}
                 </button>
                 <button
                   class="btn btn-sm"
                   type="button"
                   onclick={() => toggleHidden(bookmark)}
-                  aria-label={`${bookmark.title} を${app.isHidden(bookmark.id) ? '通常表示に戻す' : '非表示にする'}`}
+                  aria-label={t(app.isHidden(bookmark.id) ? 'k329' : 'k330', { title: bookmark.title })}
                   data-testid="bookmark-hide"
                 >
-                  {app.isHidden(bookmark.id) ? '表示' : '非表示'}
+                  {t(app.isHidden(bookmark.id) ? 'k331' : 'k316')}
                 </button>
                 <button
                   class="btn btn-sm"
                   type="button"
                   onclick={() => startEdit(bookmark)}
-                  aria-label={`${bookmark.title} を編集`}
+                  aria-label={t('k67', { title: bookmark.title })}
                   data-testid="bookmark-edit"
                 >
-                  編集
+                  {t('k280')}
                 </button>
                 <button
                   class={{ btn: true, 'btn-sm': true, 'btn-danger': confirmId === bookmark.id }}
@@ -495,12 +496,12 @@
                   onclick={() => requestDelete(bookmark)}
                   aria-label={
                     confirmId === bookmark.id
-                      ? `${bookmark.title} の削除を確定`
-                      : `${bookmark.title} を削除`
+                      ? t('k64', { title: bookmark.title })
+                      : t('k66', { title: bookmark.title })
                   }
                   data-testid="bookmark-delete"
                 >
-                  {confirmId === bookmark.id ? '削除する' : '削除'}
+                  {t(confirmId === bookmark.id ? 'k332' : 'k333')}
                 </button>
               </div>
             </div>

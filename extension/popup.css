@@ -215,7 +215,7 @@ input[type='url']:focus {
 }
 
 .chips:empty::before {
-  content: 'なし';
+  content: attr(data-empty);
   color: var(--dim, #71787f);
   font-size: 10px;
 }
@@ -223,6 +223,35 @@ input[type='url']:focus {
 .field small {
   color: var(--muted);
   font-weight: 400;
+}
+
+.settings select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 28px 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background-color: var(--input);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+    linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 9px) 50%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.language-field {
+  margin-top: 12px;
 }
 
 .status {
