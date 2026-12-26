@@ -1310,12 +1310,8 @@ async function testPhase4(browser) {
       '#38bdf8',
       'accent preset applied',
     );
-    await page.click('[data-testid="accent-system"]');
-    assertEqual(
-      await page.evaluate(() => JSON.parse(localStorage.getItem('neonmark.settings.v1') ?? '{}').accentSource),
-      'system',
-      'Material You / system accent source is stored',
-    );
+    assertEqual(await page.locator('[data-testid="accent-system"]').count(), 0, 'Material You / system accent option is removed');
+    assertEqual(await page.evaluate(() => 'accentSource' in JSON.parse(localStorage.getItem('neonmark.settings.v1') ?? '{}')), false, 'accentSource is no longer stored');
     await page.click('[data-testid="accent-custom"]');
     await page.waitForSelector('[data-testid="color-picker"]');
     assertEqual(
@@ -1332,6 +1328,11 @@ async function testPhase4(browser) {
       await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()),
       '#ff00aa',
       'custom accent color applied via custom picker',
+    );
+    assertEqual(
+      await page.evaluate(() => JSON.parse(localStorage.getItem('neonmark.settings.v1') ?? '{}').accentSource),
+      undefined,
+      'custom accent does not store accentSource',
     );
 
     // Non-PWA browser: in-app mode is stored, but links keep normal new-tab behavior.

@@ -544,18 +544,6 @@
               {/each}
             </div>
             <button
-              class={{ 'accent-action': true, 'is-active': app.accentSource === 'system' }}
-              type="button"
-              onclick={() => {
-                tap();
-                if (!app.useSystemAccent()) app.notify(t('k277'), 'error');
-              }}
-              data-testid="accent-system"
-            >
-              <span class="system-dot" aria-hidden="true"></span>
-              {t('k276')}
-            </button>
-            <button
               class="accent-action"
               type="button"
               onclick={() => {
@@ -954,10 +942,6 @@
         accentPickerOpen = false;
       }}
       onclose={() => (accentPickerOpen = false)}
-      onsystem={() => {
-        accentPickerOpen = false;
-        if (!app.useSystemAccent()) app.notify(t('k277'), 'error');
-      }}
     />
   {/if}
 
@@ -1877,18 +1861,10 @@
     font-weight: 700;
   }
 
-  .accent-action:hover,
-  .accent-action.is-active {
+  .accent-action:hover {
     border-color: var(--accent-line);
     color: var(--accent);
     background: var(--accent-wash);
-  }
-
-  .system-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: conic-gradient(#f87171, #fbbf24, #4ade80, #38bdf8, #a78bfa, #f87171);
   }
 
   .info-overlay {

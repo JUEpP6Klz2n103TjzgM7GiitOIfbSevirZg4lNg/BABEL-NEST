@@ -51,7 +51,7 @@ It works right in your browser. Add it to your home screen or desktop to launch 
 ### Make it look the way you like
 
 - Light, dark, pure black, or follow your device setting
-- Accent colors from presets, a color picker, or your system accent color
+- Accent colors from presets or a color picker
 - Switch the interface between Japanese and English
 
 ![Settings](docs/screenshots/settings.png)

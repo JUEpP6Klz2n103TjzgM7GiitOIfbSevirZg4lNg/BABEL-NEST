@@ -7,12 +7,10 @@
     initial,
     onapply,
     onclose,
-    onsystem,
   }: {
     initial: string;
     onapply: (color: string) => void;
     onclose: () => void;
-    onsystem?: () => void;
   } = $props();
 
   const PRESETS = [
@@ -222,11 +220,6 @@
     </div>
 
     <div class="picker-actions">
-      {#if onsystem}
-        <button class="btn btn-sm system-btn" type="button" onclick={() => { tap(); onsystem?.(); }} data-testid="color-system">
-          {t('k278')}
-        </button>
-      {/if}
       <button class="btn btn-sm btn-ghost" type="button" onclick={() => { tap(); onclose(); }}>{t('k98')}</button>
       <button class="btn btn-sm btn-primary" type="button" disabled={!validHex} onclick={() => { tap(); if (parseHex(hex)) onapply(hslToHex(hue, sat, light)); }} data-testid="color-apply">{t('k308')}</button>
     </div>
@@ -494,12 +487,6 @@
     margin-top: 2px;
   }
 
-  .system-btn {
-    margin-right: auto;
-    border-color: var(--accent-line);
-    color: var(--accent);
-  }
-
   .picker-actions .btn {
     min-width: 84px;
     min-height: 38px;
@@ -519,12 +506,7 @@
       padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
     }
 
-    .picker-actions .system-btn {
-      width: 100%;
-      margin-right: 0;
-    }
-
-    .picker-actions .btn:not(.system-btn) {
+    .picker-actions .btn {
       flex: 1;
     }
   }

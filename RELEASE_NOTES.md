@@ -13,7 +13,7 @@
 - **共有機能**: 元URL共有、QRコード表示、QRのPNG画像保存（短縮URLは独自ドメイン向け上級オプション）
 - **PC拡張 / Androidクライアント**: Chrome / Edge / Firefox向けブラウザ拡張とAndroid共有クライアントから `#save?` で自動保存
 - **PWA**: インストール可能、オフライン起動、Android共有ターゲット対応
-- **テーマ**: デフォルト／ダーク／ライト／完全な黒、専用カラーピッカー、端末カラー（Material You）対応
+- **テーマ**: デフォルト／ダーク／ライト／完全な黒、専用カラーピッカー対応
 - **言語**: 日本語 / English を設定画面から切り替え（PWA・Chrome / Edge / Firefox拡張）
 - **デザイン資産**: 廃止したスペシャルテーマ5種を `themes/` にアーカイブ
 - **ドキュメント**: 日本語README / 英語README（`README.en.md`）を同梱
@@ -46,7 +46,7 @@
 - Worker / Durable Objectテスト: 12 passed
 - E2E: 62 checks passed
 - `npm audit`: 0 vulnerabilities
-- バンドル: 513,081 B / 520,000 B（JS + Wasm + Service Worker）
+- バンドル: 511,331 B / 520,000 B（JS + Wasm + Service Worker）
 
 ## クレジット
 

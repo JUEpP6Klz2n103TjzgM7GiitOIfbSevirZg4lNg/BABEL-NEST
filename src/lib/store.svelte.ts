@@ -41,7 +41,6 @@ const LINK_OPENER_PACKAGE = 'dev.neonmark.client';
 interface StoredSettings {
   theme?: ThemeMode;
   accent?: string;
-  accentSource?: 'custom' | 'system';
   linkMode?: LinkMode;
   language?: Language;
   designVersion?: number;
@@ -147,24 +146,6 @@ function makeAccentPalette(input: string, lightSurface: boolean): { accent: stri
   };
 }
 
-function probeSystemAccent(): string | null {
-  if (typeof document === 'undefined') return null;
-  try {
-    const probe = document.createElement('span');
-    probe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;color:AccentColor';
-    document.body.appendChild(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-    if (!match) return null;
-    return `#${[match[1], match[2], match[3]]
-      .map((part) => Number(part).toString(16).padStart(2, '0'))
-      .join('')}`;
-  } catch {
-    return null;
-  }
-}
-
 async function pbkdf2Hash(password: string, salt: Uint8Array, iterations: number): Promise<string> {
   const material = await crypto.subtle.importKey(
     'raw',
@@ -231,7 +212,6 @@ export class AppStore {
   privateConfig = $state<PrivacyConfig>({});
   theme = $state<ThemeMode>('default');
   accent = $state(DEFAULT_ACCENT);
-  accentSource = $state<'custom' | 'system'>('custom');
   linkMode = $state<LinkMode>('external');
 
   readonly sync: SyncManager;
@@ -334,23 +314,10 @@ export class AppStore {
 
   initEnvironment(): void {
     this.loadLocalSettings();
-    if (this.accentSource === 'system') {
-      const systemAccent = probeSystemAccent();
-      if (systemAccent) this.accent = systemAccent;
-    }
     this.applyAppearance();
     this.schemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
     this.schemeQuery?.addEventListener?.('change', () => {
       if (this.theme === 'default') this.applyAppearance();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && this.accentSource === 'system') {
-        const systemAccent = probeSystemAccent();
-        if (systemAccent && systemAccent !== this.accent) {
-          this.accent = systemAccent;
-          this.applyAppearance();
-        }
-      }
     });
     this.online = navigator.onLine;
     window.addEventListener('online', () => {
@@ -726,9 +693,6 @@ export class AppStore {
         if (typeof parsed.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(parsed.accent)) {
           this.accent = parsed.accent.toLowerCase();
         }
-        if (parsed.accentSource === 'system' || parsed.accentSource === 'custom') {
-          this.accentSource = parsed.accentSource;
-        }
         if (parsed.linkMode === 'external' || parsed.linkMode === 'in-app') {
           this.linkMode = parsed.linkMode;
         }
@@ -739,7 +703,6 @@ export class AppStore {
           parsed.designVersion = 2;
           parsed.theme = this.theme;
           parsed.accent = this.accent;
-          parsed.accentSource = this.accentSource;
           parsed.linkMode = this.linkMode;
           try {
             localStorage.setItem(SETTINGS_KEY, JSON.stringify(parsed));
@@ -782,7 +745,6 @@ export class AppStore {
         JSON.stringify({
           theme: this.theme,
           accent: this.accent,
-          accentSource: this.accentSource,
           linkMode: this.linkMode,
           language: i18n.lang,
           designVersion: 2,
@@ -810,19 +772,8 @@ export class AppStore {
   setAccent(accent: string): void {
     if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return;
     this.accent = accent.toLowerCase();
-    this.accentSource = 'custom';
     this.saveLocalSettings();
     this.applyAppearance();
-  }
-
-  useSystemAccent(): boolean {
-    const color = probeSystemAccent();
-    if (!color) return false;
-    this.accent = color;
-    this.accentSource = 'system';
-    this.saveLocalSettings();
-    this.applyAppearance();
-    return true;
   }
 
   setLinkMode(mode: LinkMode): void {
