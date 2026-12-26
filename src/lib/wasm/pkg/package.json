@@ -1,0 +1,17 @@
+{
+  "name": "neonmark-core",
+  "type": "module",
+  "description": "Business core for NEONMARK: validation, CRUD, LWW conflict resolution and snapshots.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "files": [
+    "neonmark_core_bg.wasm",
+    "neonmark_core.js",
+    "neonmark_core.d.ts"
+  ],
+  "main": "neonmark_core.js",
+  "types": "neonmark_core.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

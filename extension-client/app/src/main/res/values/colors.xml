@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bn_bg">#141517</color>
+    <color name="bn_panel">#1A1C1F</color>
+    <color name="bn_field">#202124</color>
+    <color name="bn_deep">#0F1012</color>
+    <color name="bn_line">#2A2D31</color>
+    <color name="bn_line_strong">#3C4043</color>
+    <color name="bn_text">#E8EAED</color>
+    <color name="bn_muted">#9AA0A6</color>
+    <color name="bn_accent">#8AB4F8</color>
+    <color name="bn_accent_ink">#0B1220</color>
+    <color name="bn_accent_pressed">#AECBFA</color>
+    <color name="bn_secondary_pressed">#23262A</color>
+</resources>

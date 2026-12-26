@@ -1,0 +1,19 @@
+{
+  "id": "y2k",
+  "label": "Y2Kミレニアム",
+  "tagline": "シルバー・ネオン",
+  "description": "深いミッドナイトブルー、シアン〜ラベンダーのネオングラデーション、発光感のある背景、丸みのあるシェイプのY2Kテーマ。",
+  "accent": "#38e8ff",
+  "themeColor": "#070a1c",
+  "light": false,
+  "preview": {
+    "bg": "#070a1c",
+    "panel": "#111838",
+    "accent": "#38e8ff",
+    "ink": "#eef7ff",
+    "bar": "linear-gradient(90deg, #38e8ff, #9b8cff, #f0abfc)",
+    "radius": "12px"
+  },
+  "status": "archived",
+  "css": "theme.css"
+}

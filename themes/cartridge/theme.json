@@ -1,0 +1,19 @@
+{
+  "id": "cartridge",
+  "label": "8BITワンダー",
+  "tagline": "カートリッジ・ゲーム",
+  "description": "クリーム色のドット背景、赤いヘッダー＋金色ライン、金色のアクティブタブ、押し込める立体ボタンのレトロゲーム機テーマ。",
+  "accent": "#c62f26",
+  "themeColor": "#b3261e",
+  "light": true,
+  "preview": {
+    "bg": "#f5ecd8",
+    "panel": "#fff9ec",
+    "accent": "#c62f26",
+    "ink": "#2a201a",
+    "bar": "linear-gradient(90deg, #b3261e 0 70%, #f2c14e 70%)",
+    "radius": "3px"
+  },
+  "status": "archived",
+  "css": "theme.css"
+}

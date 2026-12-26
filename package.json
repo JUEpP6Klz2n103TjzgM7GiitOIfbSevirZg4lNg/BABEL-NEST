@@ -1,0 +1,46 @@
+{
+  "name": "neonmark",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Local-first bookmark & reading list PWA: Rust/Wasm core, IndexedDB, Yjs CRDT, E2EE Cloudflare sync with one-time invite + OTP, offline replay, private items, encrypted backup and browser migration.",
+  "author": "opencode go — deepseek v4.1.flash 1214",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build:wasm": "wasm-pack build core --release --target web --out-dir ../src/lib/wasm/pkg --out-name neonmark_core && node scripts/optimize-wasm.mjs",
+    "build": "npm run build:wasm && vite build",
+    "build:web": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test:core": "cargo test --manifest-path core/Cargo.toml",
+    "test:e2e": "node tests/e2e.mjs",
+    "cf:dev": "wrangler dev --port 8788",
+    "deploy": "npm run build:web && wrangler deploy",
+    "optimize:wasm": "node scripts/optimize-wasm.mjs",
+    "deploy:only": "wrangler deploy",
+    "test:worker": "node --test tests/sync-worker.test.mjs"
+  },
+  "dependencies": {
+    "idb": "^8.0.4",
+    "qr": "^0.7.2",
+    "yjs": "^13.6.33"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^24.0.0",
+    "@wasm-opt/linux-x64": "^2.0.1",
+    "playwright": "^1.66.1",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "wasm-opt": "^2.0.1",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "glob": "15.0.14",
+    "minimatch": "11.0.27",
+    "tar": "8.2.1"
+  }
+}

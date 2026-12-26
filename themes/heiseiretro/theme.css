@@ -1,0 +1,82 @@
+/*
+ * BABEL NEST archived special theme: 平成レトロ (heiseiretro)
+ * Concept: 着メロ・ポケベル
+ * Status: archived experiment (not loaded by the production app build).
+ * Selector: :root[data-theme='heiseiretro']
+ * Accent/meta config is recorded in theme.json. See ../README.md for restoration notes.
+ */
+
+:root[data-theme='heiseiretro'] {
+  color-scheme: light;
+  --bg: #eee8ff;
+  --bg-deep: #dfd5fb;
+  --panel: #fbf8ff;
+  --panel-raised: #ebe3ff;
+  --panel-solid: #fbf8ff;
+  --panel-translucent: rgba(251, 248, 255, 0.97);
+  --panel-alpha: rgba(251, 248, 255, 0.97);
+  --input-bg: #ffffff;
+  --overlay: rgba(45, 30, 96, 0.46);
+  --header-bg: #f7f0ff;
+  --text: #2d2452;
+  --muted: #66598c;
+  --dim: #8e82b3;
+  --line: #d4c7f1;
+  --line-strong: #ac9bd9;
+  --danger: #c6286b;
+  --danger-wash: rgba(198, 40, 107, 0.08);
+  --danger-line: rgba(198, 40, 107, 0.45);
+  --brand-bg: #ffe3f3;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme='heiseiretro'] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255, 190, 231, 0.48), transparent 40%),
+    radial-gradient(circle at 88% 12%, rgba(167, 216, 255, 0.5), transparent 42%),
+    repeating-linear-gradient(0deg, rgba(118, 92, 190, 0.045) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, rgba(118, 92, 190, 0.045) 0 1px, transparent 1px 22px);
+}
+
+:root[data-theme='heiseiretro'] .topbar {
+  background: linear-gradient(90deg, #f8e9ff, #e8f3ff);
+  border-bottom: 3px solid #b9a7ea;
+}
+
+:root[data-theme='heiseiretro'] .topbar .brand-mark {
+  background: linear-gradient(135deg, #ff9ad5, #9ad7ff);
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: 0 0 0 1px #b8a5e6;
+}
+
+:root[data-theme='heiseiretro'] .topbar .brand-name span {
+  color: #c0267d;
+}
+
+:root[data-theme='heiseiretro'] body .quick-add,
+:root[data-theme='heiseiretro'] body .panel,
+:root[data-theme='heiseiretro'] body .bookmark-list.is-grid .bookmark-row,
+:root[data-theme='heiseiretro'] body .reading-list.is-grid .reading-row,
+:root[data-theme='heiseiretro'] body .settings-section,
+:root[data-theme='heiseiretro'] body .subblock,
+:root[data-theme='heiseiretro'] body .choice-card,
+:root[data-theme='heiseiretro'] body .manual-box,
+:root[data-theme='heiseiretro'] body .sync-status-card,
+:root[data-theme='heiseiretro'] body .tag-edit-form {
+  box-shadow: 4px 4px 0 rgba(112, 86, 188, 0.17);
+}
+
+:root[data-theme='heiseiretro'] body .btn-primary,
+:root[data-theme='heiseiretro'] body .tab.is-active {
+  background: linear-gradient(135deg, #d33794, #8f6df0);
+  border-color: rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+}
+
+:root[data-theme='heiseiretro'] body .tab.is-active .tab-count {
+  color: #ffffff;
+}

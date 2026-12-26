@@ -1,0 +1,124 @@
+/*
+ * BABEL NEST archived special theme: 8BITワンダー (cartridge)
+ * Concept: カートリッジ・ゲーム
+ * Status: archived experiment (not loaded by the production app build).
+ * Selector: :root[data-theme='cartridge']
+ * Accent/meta config is recorded in theme.json. See ../README.md for restoration notes.
+ */
+
+:root[data-theme='cartridge'] {
+  color-scheme: light;
+  --bg: #f5ecd8;
+  --bg-deep: #eadcc1;
+  --panel: #fff9ec;
+  --panel-raised: #f1e4c9;
+  --panel-solid: #fff9ec;
+  --panel-translucent: rgba(255, 249, 236, 0.97);
+  --panel-alpha: rgba(255, 249, 236, 0.97);
+  --input-bg: #fffcf5;
+  --overlay: rgba(38, 22, 18, 0.55);
+  --header-bg: #b3261e;
+  --text: #2a201a;
+  --muted: #6e5947;
+  --dim: #927a62;
+  --line: #d8c39f;
+  --line-strong: #b8986b;
+  --danger: #a81f17;
+  --danger-wash: rgba(168, 31, 23, 0.08);
+  --danger-line: rgba(168, 31, 23, 0.45);
+  --brand-bg: #fff3df;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 5px;
+}
+
+:root[data-theme='cartridge'] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle, rgba(122, 90, 48, 0.11) 1px, transparent 1.6px),
+    linear-gradient(180deg, #f8f0de, #f1e5cc);
+  background-size: 18px 18px, 100% 100%;
+}
+
+:root[data-theme='cartridge'] .topbar {
+  background: linear-gradient(180deg, #c02c22, #a82019);
+  border-bottom: 3px solid #f2c14e;
+  box-shadow: 0 2px 0 #7a1711;
+}
+
+:root[data-theme='cartridge'] .topbar .brand-mark {
+  background: #fff3df;
+  border-color: #f2c14e;
+  color: #b3261e;
+}
+
+:root[data-theme='cartridge'] .topbar .brand-name {
+  color: #fff6e6;
+  letter-spacing: 0.03em;
+}
+
+:root[data-theme='cartridge'] .topbar .brand-name span {
+  color: #ffd166;
+}
+
+:root[data-theme='cartridge'] .topbar .top-sync,
+:root[data-theme='cartridge'] .topbar .top-icon {
+  color: #fff3df;
+  border-color: rgba(255, 243, 223, 0.4);
+  background: rgba(27, 36, 64, 0.35);
+}
+
+:root[data-theme='cartridge'] .topbar .top-sync:hover,
+:root[data-theme='cartridge'] .topbar .top-icon:hover {
+  background: rgba(27, 36, 64, 0.55);
+  border-color: rgba(255, 243, 223, 0.7);
+  color: #fff;
+}
+
+:root[data-theme='cartridge'] .topbar .top-sync.is-live {
+  color: #8ef0a0;
+  border-color: rgba(142, 240, 160, 0.65);
+}
+
+:root[data-theme='cartridge'] .topbar .top-sync.is-offline,
+:root[data-theme='cartridge'] .topbar .top-sync.is-error {
+  color: #ffb4a8;
+  border-color: rgba(255, 180, 168, 0.65);
+}
+
+:root[data-theme='cartridge'] .topbar .net-offline {
+  color: #fff3df;
+  border-color: rgba(255, 209, 102, 0.7);
+  background: rgba(27, 36, 64, 0.5);
+}
+
+:root[data-theme='cartridge'] body .quick-add,
+:root[data-theme='cartridge'] body .panel,
+:root[data-theme='cartridge'] body .bookmark-list.is-grid .bookmark-row,
+:root[data-theme='cartridge'] body .reading-list.is-grid .reading-row,
+:root[data-theme='cartridge'] body .settings-section,
+:root[data-theme='cartridge'] body .subblock,
+:root[data-theme='cartridge'] body .choice-card,
+:root[data-theme='cartridge'] body .manual-box,
+:root[data-theme='cartridge'] body .sync-status-card,
+:root[data-theme='cartridge'] body .tag-edit-form {
+  border-color: var(--line-strong);
+  box-shadow: 4px 4px 0 rgba(27, 36, 64, 0.18);
+}
+
+:root[data-theme='cartridge'] body .btn-primary {
+  border-color: #7e1d16;
+  box-shadow: 0 3px 0 #7e1d16;
+}
+
+:root[data-theme='cartridge'] body .tab.is-active {
+  background: #f2c14e;
+  color: #2a1a10;
+  box-shadow:
+    0 0 0 2px #8a5a12,
+    2px 2px 0 rgba(27, 36, 64, 0.35);
+}
+
+:root[data-theme='cartridge'] body .tab.is-active .tab-count {
+  color: #2a1a10;
+}

@@ -1,0 +1,67 @@
+/*
+ * BABEL NEST archived special theme: Chromecore (chromecore)
+ * Concept: 4色プリズム
+ * Status: archived experiment (not loaded by the production app build).
+ * Selector: :root[data-theme='chromecore']
+ * Accent/meta config is recorded in theme.json. See ../README.md for restoration notes.
+ */
+
+:root[data-theme='chromecore'] {
+  color-scheme: light;
+  --bg: #f1f3f4;
+  --bg-deep: #e4e8ee;
+  --panel: #ffffff;
+  --panel-raised: #eaf1fd;
+  --panel-solid: #ffffff;
+  --panel-translucent: rgba(255, 255, 255, 0.97);
+  --panel-alpha: rgba(255, 255, 255, 0.97);
+  --input-bg: #ffffff;
+  --overlay: rgba(32, 33, 36, 0.4);
+  --header-bg: #ffffff;
+  --text: #1f2328;
+  --muted: #5f6368;
+  --dim: #80868b;
+  --line: #dadce0;
+  --line-strong: #bdc1c6;
+  --danger: #d93025;
+  --danger-wash: rgba(217, 48, 37, 0.08);
+  --danger-line: rgba(217, 48, 37, 0.45);
+  --brand-bg: #f1f3f4;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme='chromecore'] .topbar {
+  background-color: #ffffff;
+  background-image: linear-gradient(
+    90deg,
+    #ea4335 0 25%,
+    #fbbc04 25% 50%,
+    #34a853 50% 75%,
+    #4285f4 75% 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 3px;
+  background-position: top center;
+  border-bottom: 1px solid #dadce0;
+}
+
+:root[data-theme='chromecore'] .topbar .brand-mark {
+  background: conic-gradient(from 45deg, #4285f4 0 25%, #34a853 0 50%, #fbbc04 0 75%, #ea4335 0);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+:root[data-theme='chromecore'] .topbar .brand-name span {
+  color: #1a73e8;
+}
+
+:root[data-theme='chromecore'] body .quick-add,
+:root[data-theme='chromecore'] body .panel,
+:root[data-theme='chromecore'] body .bookmark-list.is-grid .bookmark-row,
+:root[data-theme='chromecore'] body .reading-list.is-grid .reading-row,
+:root[data-theme='chromecore'] body .settings-section,
+:root[data-theme='chromecore'] body .subblock {
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.14);
+}

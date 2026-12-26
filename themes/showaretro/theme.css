@@ -1,0 +1,126 @@
+/*
+ * BABEL NEST archived special theme: 昭和レトロ (showaretro)
+ * Concept: 純喫茶・琥珀
+ * Status: archived experiment (not loaded by the production app build).
+ * Selector: :root[data-theme='showaretro']
+ * Accent/meta config is recorded in theme.json. See ../README.md for restoration notes.
+ */
+
+:root[data-theme='showaretro'] {
+  color-scheme: light;
+  --bg: #f3e7d3;
+  --bg-deep: #e9d7bb;
+  --panel: #fff8eb;
+  --panel-raised: #f1e2c8;
+  --panel-solid: #fff8eb;
+  --panel-translucent: rgba(255, 248, 235, 0.97);
+  --panel-alpha: rgba(255, 248, 235, 0.97);
+  --input-bg: #fffaf0;
+  --overlay: rgba(49, 29, 17, 0.5);
+  --header-bg: #2f1d14;
+  --text: #3b281b;
+  --muted: #75573e;
+  --dim: #96795c;
+  --line: #d6bd98;
+  --line-strong: #b59266;
+  --danger: #a8281d;
+  --danger-wash: rgba(168, 40, 29, 0.08);
+  --danger-line: rgba(168, 40, 29, 0.45);
+  --brand-bg: #f4e6cf;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-pill: 4px;
+  --font: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', Georgia, serif;
+}
+
+:root[data-theme='showaretro'] body {
+  background-color: var(--bg);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(94, 60, 34, 0.045) 0 1px, transparent 1px 26px),
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.5), transparent 42%);
+}
+
+:root[data-theme='showaretro'] .topbar {
+  background: #2f1d14;
+  border-bottom: 3px double #c9a06d;
+}
+
+:root[data-theme='showaretro'] .topbar .brand-mark {
+  background: #f3e4cb;
+  border-color: #d8b07a;
+  color: #8f3122;
+}
+
+:root[data-theme='showaretro'] .topbar .brand-name {
+  color: #fff4e2;
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme='showaretro'] .topbar .brand-name span {
+  color: #e8b86d;
+}
+
+:root[data-theme='showaretro'] .topbar .top-sync,
+:root[data-theme='showaretro'] .topbar .top-icon {
+  color: #f1dfc7;
+  border-color: rgba(241, 223, 199, 0.35);
+  background: transparent;
+}
+
+:root[data-theme='showaretro'] .topbar .top-sync:hover,
+:root[data-theme='showaretro'] .topbar .top-icon:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+
+:root[data-theme='showaretro'] .topbar .top-sync.is-live {
+  color: #9fe3a9;
+  border-color: rgba(159, 227, 169, 0.55);
+}
+
+:root[data-theme='showaretro'] .topbar .top-sync.is-offline,
+:root[data-theme='showaretro'] .topbar .top-sync.is-error {
+  color: #ff9b8f;
+  border-color: rgba(255, 155, 143, 0.55);
+}
+
+:root[data-theme='showaretro'] .topbar .net-offline {
+  color: #ffe0d8;
+  border-color: rgba(255, 224, 216, 0.45);
+  background: rgba(168, 40, 29, 0.5);
+}
+
+:root[data-theme='showaretro'] body .quick-add,
+:root[data-theme='showaretro'] body .panel,
+:root[data-theme='showaretro'] body .bookmark-list.is-grid .bookmark-row,
+:root[data-theme='showaretro'] body .reading-list.is-grid .reading-row,
+:root[data-theme='showaretro'] body .settings-section,
+:root[data-theme='showaretro'] body .subblock,
+:root[data-theme='showaretro'] body .choice-card,
+:root[data-theme='showaretro'] body .manual-box,
+:root[data-theme='showaretro'] body .sync-status-card,
+:root[data-theme='showaretro'] body .tag-edit-form {
+  box-shadow: 3px 3px 0 rgba(108, 74, 44, 0.16);
+}
+
+:root[data-theme='showaretro'] body .settings-section,
+:root[data-theme='showaretro'] body .settings-dialog,
+:root[data-theme='showaretro'] body .subblock,
+:root[data-theme='showaretro'] body .sync-dialog,
+:root[data-theme='showaretro'] body .share-dialog,
+:root[data-theme='showaretro'] body .picker-card,
+:root[data-theme='showaretro'] body .unlock-dialog,
+:root[data-theme='showaretro'] body .info-dialog,
+:root[data-theme='showaretro'] body .toast,
+:root[data-theme='showaretro'] body .quick-add,
+:root[data-theme='showaretro'] body .bookmark-list.is-grid .bookmark-row,
+:root[data-theme='showaretro'] body .reading-list.is-grid .reading-row,
+:root[data-theme='showaretro'] body .segmented,
+:root[data-theme='showaretro'] body .seg-btn {
+  border-radius: 6px;
+}
+
+:root[data-theme='showaretro'] body .seg-btn {
+  border-radius: 4px;
+}

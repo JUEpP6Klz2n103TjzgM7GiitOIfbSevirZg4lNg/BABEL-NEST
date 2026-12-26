@@ -1,0 +1,81 @@
+/*
+ * BABEL NEST archived special theme: Y2Kミレニアム (y2k)
+ * Concept: シルバー・ネオン
+ * Status: archived experiment (not loaded by the production app build).
+ * Selector: :root[data-theme='y2k']
+ * Accent/meta config is recorded in theme.json. See ../README.md for restoration notes.
+ */
+
+:root[data-theme='y2k'] {
+  color-scheme: dark;
+  --bg: #070a1c;
+  --bg-deep: #030512;
+  --panel: #111838;
+  --panel-raised: #1b2450;
+  --panel-solid: #0c112a;
+  --panel-translucent: rgba(15, 22, 56, 0.96);
+  --panel-alpha: rgba(15, 22, 56, 0.96);
+  --input-bg: #101a3d;
+  --overlay: rgba(0, 2, 12, 0.72);
+  --header-bg: #080d26;
+  --text: #eef7ff;
+  --muted: #a8b9df;
+  --dim: #7d90bf;
+  --line: #2a3a6b;
+  --line-strong: #445b9a;
+  --danger: #ff6aa8;
+  --danger-wash: rgba(255, 106, 168, 0.12);
+  --danger-line: rgba(255, 106, 168, 0.5);
+  --brand-bg: rgba(56, 232, 255, 0.14);
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme='y2k'] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(56, 232, 255, 0.2), transparent 45%),
+    radial-gradient(circle at 90% 10%, rgba(154, 115, 255, 0.24), transparent 42%),
+    radial-gradient(circle at 50% 100%, rgba(45, 212, 191, 0.12), transparent 55%),
+    linear-gradient(180deg, #070a1c, #090d24);
+}
+
+:root[data-theme='y2k'] .topbar {
+  background: linear-gradient(90deg, #080d26, #12183e 55%, #080d26);
+  border-bottom: 1px solid #4b64a8;
+}
+
+:root[data-theme='y2k'] .topbar .brand-mark {
+  background: linear-gradient(135deg, #38e8ff, #9b8cff);
+  border-color: #d9f8ff;
+  color: #04111f;
+  box-shadow: 0 0 0 1px rgba(56, 232, 255, 0.5);
+}
+
+:root[data-theme='y2k'] .topbar .brand-name span {
+  color: #38e8ff;
+}
+
+:root[data-theme='y2k'] body .tab.is-active,
+:root[data-theme='y2k'] body .btn-primary,
+:root[data-theme='y2k'] body .chip.is-active,
+:root[data-theme='y2k'] body .seg-btn.is-active {
+  background: linear-gradient(135deg, #38e8ff, #9b8cff);
+  border-color: #d8fbff;
+  color: #04111f;
+}
+
+:root[data-theme='y2k'] body .tab.is-active .tab-count {
+  color: #04111f;
+}
+
+:root[data-theme='y2k'] body .quick-add,
+:root[data-theme='y2k'] body .panel,
+:root[data-theme='y2k'] body .bookmark-list.is-grid .bookmark-row,
+:root[data-theme='y2k'] body .reading-list.is-grid .reading-row,
+:root[data-theme='y2k'] body .settings-section,
+:root[data-theme='y2k'] body .subblock {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 1px rgba(56, 232, 255, 0.06);
+}

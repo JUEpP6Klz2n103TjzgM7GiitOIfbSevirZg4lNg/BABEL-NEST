@@ -1,0 +1,19 @@
+{
+  "id": "showaretro",
+  "label": "昭和レトロ",
+  "tagline": "純喫茶・琥珀",
+  "description": "生成り色の紙背景、セピアブラウン、明朝系フォント、珈琲色のヘッダー、朱赤アクセント、角ばったボタンとハードシャドウの純喫茶テーマ。",
+  "accent": "#a43a26",
+  "themeColor": "#2f1d14",
+  "light": true,
+  "preview": {
+    "bg": "#f3e7d3",
+    "panel": "#fff8eb",
+    "accent": "#a43a26",
+    "ink": "#3b281b",
+    "bar": "linear-gradient(90deg, #7b2d22, #b98a55)",
+    "radius": "3px"
+  },
+  "status": "archived",
+  "css": "theme.css"
+}

@@ -1,0 +1,34 @@
+node_modules/
+dist/
+core/target/
+*.local
+.DS_Store
+test-results/
+playwright-report/
+tests/artifacts/
+.wrangler/
+.vercel/
+.idea/
+.vscode/
+
+# Local environment / secrets — never commit these
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.properties
+!extension-client/gradle/wrapper/gradle-wrapper.properties
+local.properties
+
+# Android / Gradle build output
+extension-client/.gradle/
+extension-client/app/build/
+extension-client/build/
+
+# NOTE: src/lib/wasm/pkg/ is intentionally kept in the tree so `npm run build:web`
+# works without a Rust toolchain. Regenerate it with `npm run build:wasm`.

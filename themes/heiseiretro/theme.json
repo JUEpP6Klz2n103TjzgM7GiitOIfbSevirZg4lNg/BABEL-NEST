@@ -1,0 +1,19 @@
+{
+  "id": "heiseiretro",
+  "label": "平成レトロ",
+  "tagline": "着メロ・ポケベル",
+  "description": "ラベンダー・スカイ・ピンクの淡いグラデーション背景、方眼パターン、パステルヘッダー、ピンク〜紫のグラデーションボタン、硬めの影の平成ポップテーマ。",
+  "accent": "#c0267d",
+  "themeColor": "#f7f0ff",
+  "light": true,
+  "preview": {
+    "bg": "#eee8ff",
+    "panel": "#fbf8ff",
+    "accent": "#c0267d",
+    "ink": "#2d2452",
+    "bar": "linear-gradient(90deg, #ff9ad5, #a78bfa, #67e8f9)",
+    "radius": "10px"
+  },
+  "status": "archived",
+  "css": "theme.css"
+}

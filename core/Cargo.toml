@@ -1,0 +1,26 @@
+[package]
+name = "neonmark-core"
+version = "1.0.0"
+edition = "2021"
+description = "Business core for NEONMARK: validation, CRUD, LWW conflict resolution and snapshots."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+wasm-bindgen = "0.2"
+
+[package.metadata.wasm-pack.profile.release]
+# Bound package size is handled by Rust's opt-level=z + LTO; skipping wasm-opt
+# keeps the build reproducible on toolchains newer than wasm-pack's pinned binaryen.
+wasm-opt = false
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

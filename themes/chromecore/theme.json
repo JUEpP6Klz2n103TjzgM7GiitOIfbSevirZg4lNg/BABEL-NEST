@@ -1,0 +1,19 @@
+{
+  "id": "chromecore",
+  "label": "Chromecore",
+  "tagline": "4色プリズム",
+  "description": "白基調のクリーンな画面、赤・黄・緑・青の4色トップストライプ、4色conicグラデーションのロゴ、Chromeブルーの操作系。",
+  "accent": "#1a73e8",
+  "themeColor": "#ffffff",
+  "light": true,
+  "preview": {
+    "bg": "#f1f3f4",
+    "panel": "#ffffff",
+    "accent": "#1a73e8",
+    "ink": "#1f2328",
+    "bar": "linear-gradient(90deg, #ea4335 0 25%, #fbbc04 25% 50%, #34a853 50% 75%, #4285f4 75%)",
+    "radius": "8px"
+  },
+  "status": "archived",
+  "css": "theme.css"
+}
