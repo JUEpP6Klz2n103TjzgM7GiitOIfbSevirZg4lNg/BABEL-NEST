@@ -235,12 +235,22 @@ function testBudget() {
 async function testPhase1(browser) {
   log('\n[1/5] Phase 1 — MVP: CRUD, reading list, IndexedDB');
   const errors = [];
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
   const page = await context.newPage();
   trackPage(page, 'phase1', errors);
   await boot(page);
 
   assertEqual(await page.locator('.stat-value').allTextContents(), ['00', '00', '00', '00'], 'initial stats are zero');
+  // Clipboard paste button (useful on iOS where share-target is unavailable).
+  await page.evaluate(() => navigator.clipboard.writeText('https://clip.example/from-board'));
+  await page.click('[data-testid="bookmark-paste"]');
+  await page.waitForFunction(() => document.querySelector('[data-testid="bookmark-url"]')?.value === 'https://clip.example/from-board');
+  assertEqual(await page.inputValue('[data-testid="bookmark-url"]'), 'https://clip.example/from-board', 'clipboard paste fills the bookmark URL');
+  await page.fill('[data-testid="bookmark-url"]', '');
+  ok('clipboard paste button fills the URL field');
   await shot(page, '01-bookmarks-empty');
   ok('app boots: Rust/Wasm core + IndexedDB restore');
 

@@ -35,6 +35,17 @@ export function displayUrl(url: string): string {
   }
 }
 
+/** Extract a URL from clipboard text (a full URL or a single host/path token). */
+export function extractClipboardUrl(text: string): string | null {
+  if (typeof text !== 'string') return null;
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  const match = trimmed.match(/https?:\/\/[^\s<>"']+/i);
+  if (match) return match[0].slice(0, 4096);
+  if (!/\s/.test(trimmed) && /^[^\s]+\.[^\s]+$/.test(trimmed)) return trimmed.slice(0, 4096);
+  return null;
+}
+
 export function parseTagInput(value: string): string[] {
   const seen = new Set<string>();
   const tags: string[] = [];

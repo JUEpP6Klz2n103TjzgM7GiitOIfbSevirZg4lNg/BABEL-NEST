@@ -457,6 +457,7 @@ test('shortener: on an opted-in custom domain, POST creates code, GET 302 redire
     assert.equal(create.headers.get('referrer-policy'), 'no-referrer');
     assert.equal(create.headers.get('x-robots-tag'), 'noindex, nofollow, noarchive');
     const created = await create.json();
+    assert(/^[0-9a-f]{48}$/.test(created.deleteToken), 'creation returns a per-link delete token');
     const match = /^\/neonmark\/s\/([a-hjkm-np-z2-9]{11})$/.exec(created.short);
     assert(match, 'short path uses 11 unambiguous characters');
     const code = match[1];
@@ -465,6 +466,8 @@ test('shortener: on an opted-in custom domain, POST creates code, GET 302 redire
     }
     assert.equal(kv.store.get(`s:neonmark:${code}`), target);
     assert.equal(kv.store.has(`s:neonmark:${code}`), true);
+    assert.equal(kv.store.has(`sd:neonmark:${code}`), true, 'only the delete-token hash is stored');
+    assert.equal(kv.store.get(`sd:neonmark:${code}`).includes(created.deleteToken), false);
 
     const redirect = await worker.fetch(new Request(`${BASE}${created.short}`, { method: 'GET' }), env);
     assert.equal(redirect.status, 302);
@@ -475,8 +478,28 @@ test('shortener: on an opted-in custom domain, POST creates code, GET 302 redire
     assert.equal(redirect.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(await redirect.text(), '');
 
-    const del = await worker.fetch(
+    // Missing or wrong delete token: 204 without deleting (no code-existence oracle).
+    const noToken = await worker.fetch(
       new Request(`${BASE}${created.short}`, { method: 'DELETE', headers: origin }),
+      env,
+    );
+    assert.equal(noToken.status, 204);
+    assert.equal(kv.store.get(`s:neonmark:${code}`), target);
+    const wrongToken = await worker.fetch(
+      new Request(`${BASE}${created.short}`, {
+        method: 'DELETE',
+        headers: { ...origin, 'x-delete-token': '0'.repeat(48) },
+      }),
+      env,
+    );
+    assert.equal(wrongToken.status, 204);
+    assert.equal(kv.store.get(`s:neonmark:${code}`), target);
+
+    const del = await worker.fetch(
+      new Request(`${BASE}${created.short}`, {
+        method: 'DELETE',
+        headers: { ...origin, 'x-delete-token': created.deleteToken },
+      }),
       env,
     );
     assert.equal(del.status, 204);
@@ -519,9 +542,11 @@ test('shortener: rejects unsafe URLs, cross-origin writes, invalid paths and met
     assert.equal((await post({})).status, 400);
     assert.equal(kv.store.size, 0);
 
-    // Cross-origin browser callers cannot mint or delete links.
+    // Cross-origin callers and header-less clients cannot mint or delete links.
+    assert.equal((await post({ url: 'https://ok.example/' }, {})).status, 403, 'missing Origin and Sec-Fetch-Site rejected');
     assert.equal((await post({ url: 'https://ok.example/' }, { Origin: 'https://evil.example' })).status, 403);
     assert.equal((await post({ url: 'https://ok.example/' }, { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+    assert.equal((await post({ url: 'https://ok.example/' }, { 'Sec-Fetch-Site': 'none' })).status, 403);
     assert.equal(kv.store.size, 0);
     const fake = 'abcdefghjkm';
     assert.equal(

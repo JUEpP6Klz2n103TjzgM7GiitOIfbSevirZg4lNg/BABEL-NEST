@@ -79,6 +79,7 @@ See [SECURITY.md](SECURITY.md) and [docs/TECHNICAL.md](docs/TECHNICAL.md) (Japan
 - **Firefox 140+ extension**: [`releases/babel-nest-extension-firefox-1.7.0.zip`](releases/babel-nest-extension-firefox-1.7.0.zip)
 - **Android client**: [`releases/babel-nest-client-2.5.0.apk`](releases/babel-nest-client-2.5.0.apk)
 - You can also download them from the app's settings screen
+- There is no iOS extension client; use BABEL NEST as a PWA from the home screen instead
 
 ### Installing the extensions
 

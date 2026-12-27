@@ -2,7 +2,7 @@
   import { t } from '../lib/i18n.svelte';
   import { app } from '../lib/store.svelte';
   import { EXPIRY_OPTIONS, expiresAtFromMinutes } from '../lib/expiry';
-  import { parseTagInput } from '../lib/format';
+  import { extractClipboardUrl, parseTagInput } from '../lib/format';
   import { tap } from '../lib/tap';
   import TagSuggest from './TagSuggest.svelte';
 
@@ -13,6 +13,7 @@
   let expiryMinutes = $state(0);
   let detailsOpen = $state(false);
   let error = $state<string | null>(null);
+  let urlInput: HTMLInputElement | undefined = $state();
 
   const selectedTags = $derived(parseTagInput(tags));
   let seenDraft = 0;
@@ -44,6 +45,22 @@
     clearError();
   }
 
+  async function pasteFromClipboard(): Promise<void> {
+    tap();
+    try {
+      const pasted = extractClipboardUrl(await navigator.clipboard.readText());
+      if (!pasted) {
+        app.notify(t('k351'), 'info');
+        return;
+      }
+      url = pasted;
+      clearError();
+      urlInput?.focus();
+    } catch {
+      app.notify(t('k350'), 'error');
+    }
+  }
+
   function submit(event: SubmitEvent): void {
     event.preventDefault();
     error = null;
@@ -67,9 +84,14 @@
 
 <form class="quick-add" onsubmit={submit} novalidate aria-label={t('k174')}>
   <div class="quick-row">
-    <label class="field">
-      <span class="field-label">URL</span>
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="reading-url">URL</label>
+        <button class="paste-btn" type="button" onclick={() => void pasteFromClipboard()} data-testid="reading-paste">{t('k349')}</button>
+      </div>
       <input
+        id="reading-url"
+        bind:this={urlInput}
         class="input"
         type="text"
         inputmode="url"
@@ -81,7 +103,7 @@
         oninput={clearError}
         data-testid="reading-url"
       />
-    </label>
+    </div>
     <button class="btn btn-primary add-button" type="submit" data-testid="reading-submit">
       {t('k189')}
     </button>
@@ -171,6 +193,30 @@
     margin-bottom: 2px;
     font-size: 10px;
     line-height: 1.2;
+  }
+
+
+  .field-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .paste-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 10px;
+    line-height: 1.2;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .paste-btn:hover {
+    color: var(--text);
   }
 
   .add-button {

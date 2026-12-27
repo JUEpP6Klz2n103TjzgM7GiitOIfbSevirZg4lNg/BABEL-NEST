@@ -47,7 +47,7 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 - 同期方式: 同期キーを共有した端末同士が、Cloudflare 上の暗号化更新ログを介してリアルタイム同期。新規端末は**使い捨ての招待リンク＋6 桁 OTP**で参加
 - 起動（ローカル Worker）: `npm run build:web && npm run cf:dev` → `http://localhost:8788`
 - デプロイ: `npm run deploy`（`build:web` → `wrangler deploy`）
-- 検証: `npm run test:core`（Rust 14）／ `npm run test:worker`（Worker / Durable Object / 短縮URL 12）／ `npm run test:e2e`（Playwright 62）
+- 検証: `npm run test:core`（Rust 14）／ `npm run test:worker`（Worker / Durable Object / 短縮URL 12）／ `npm run test:e2e`（Playwright 63）
 
 > **TURN / STUN / WebRTC は同期経路に使用していません。** 同期は Cloudflare Durable Object を介した E2EE のロングポーリングで行います。
 
@@ -229,14 +229,15 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 
 | API | 動作 |
 | --- | --- |
-| `POST /{instance_id}/s` | 独自ドメインで有効化済みのときだけ動作。同一オリジン限定。本文 `{ "url": "https://..." }` → KV に保存し `{ "short": "/{instance_id}/s/{code}" }` を 200 で返す |
+| `POST /{instance_id}/s` | 独自ドメインで有効化済みのときだけ動作。同一オリジン限定。本文 `{ "url": "https://..." }` → KV に保存し `{ "short": "/{instance_id}/s/{code}", "deleteToken": "<48桁hex>" }` を 200 で返す |
 | `GET /{instance_id}/s/{code}` | 有効化済みの独自ドメインでのみ、KV から目的地を取得し **302** でリダイレクト。存在しない・不正・無効時は 404 |
-| `DELETE /{instance_id}/s/{code}` | 有効化済みのときだけ動作。同一オリジン限定。KV から削除して 204。存在しないコードも 204（列挙防止） |
+| `DELETE /{instance_id}/s/{code}` | 有効化済みのときだけ動作。同一オリジン限定。作成時に返した削除トークンを `X-Delete-Token` ヘッダーで要求し、一致したときだけ KV から削除して 204。トークン欠落・不一致・存在しないコードも 204（列挙防止） |
 
 - **プライバシー / セキュリティ対策**:
   - `wrangler.jsonc` の `observability` は `enabled: true`, `logs.enabled: true`, **`logs.invocation_logs: false`**。短縮URL経路では目的地・コード・リクエストURLを一切ログ出力しません。
   - 目的地は `http:` / `https:` のみ許可。`javascript:` / `data:` / `file:`、ユーザー名・パスワード付き URL、制御文字、4,096 文字超を拒否。KV から読み出した値も再検証してからリダイレクト。
-  - `POST` / `DELETE` は `Origin` と `Sec-Fetch-Site` による同一オリジン検査。他サイトの JavaScript からリンク生成・削除不可。
+  - `POST` / `DELETE` は `Origin` または `Sec-Fetch-Site: same-origin` の少なくとも一方を必須とする同一オリジン検査（両方欠落した非ブラウザ呼び出しも 403）。他サイトの JavaScript や `curl` からリンク生成・削除不可。
+  - 削除トークンは作成時に 24 バイトの乱数から生成し、KV には SHA-256 ハッシュのみ保存（`sd:{instance_id}:{code}`）。トークンを知る作成者だけが削除可能。
   - 短縮URLの全レスポンスに `Cache-Control: no-store`、`Referrer-Policy: no-referrer`、`X-Robots-Tag: noindex, nofollow, noarchive`、`X-Content-Type-Options: nosniff`、`Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` を付与。302 リダイレクトでも Referer を漏らさず、キャッシュや検索インデックスに残しにくい設計。
   - コードは推測不能な 11 文字（約 54.5 bit）。削除 API で失効可能。
   - 既知の限界: KV には目的地 URL が平文で保存されます（Cloudflare 側で AES 等の追加暗号化はしません）。短縮 URL を知る人は目的地へアクセスできます。共有する URL 自体に秘密情報を含めないでください。KV 無料枠は読み取り 100k/日・書き込み 1k/日。
@@ -416,7 +417,7 @@ npm run deploy:only  # ビルド済み dist をそのまま wrangler deploy
 npm run check        # svelte-check
 npm run test:core    # Rust ユニットテスト 14 件
 npm run test:worker  # Worker / Durable Object / 短縮URL テスト 12 件（node --test）
-npm run test:e2e     # wrangler dev を自動起動して E2E 62 チェック
+npm run test:e2e     # wrangler dev を自動起動して E2E 63 チェック
 ```
 
 初回のみ E2E 用ブラウザを導入してください。
@@ -482,7 +483,7 @@ URL 正規化、危険・不正 URL 拒否、タグ正規化、タイトル生�
 - 認証付き `DELETE /api/sync/:groupId` がグループの暗号文・招待・seq を全削除し、誤 token は 404、GET は 405 になること
 - 短縮URL: 既定で無効（workers.dev / 非一致ホストでは404・KV書き込みなし）、独自ドメイン設定時のみ有効、`wrangler.jsonc` の observability / KV 設定、インスタンスID解決、11文字コードの文字種、POST→KV保存→GET 302（プライバシーヘッダー）→DELETE で失効、危険URL・クロスオリジン書き込み・不正メソッド/パスの拒否、Static Assets へフォールバックしないこと
 
-### E2E: `npm run test:e2e` → 62 checks passed
+### E2E: `npm run test:e2e` → 63 checks passed
 
 - **Budget**: 下記「バンドルサイズ」参照。JS + Wasm、SW ランタイム込みの両方で 520,000 B 以下を検証
 - **Phase 1**: 入力エラー、正規化、検索/タグ/並び替え、編集（成功・失敗・Escape）、2 段階削除、リーディングリストの追加・重複防止・完了・再オープン・削除、リロード後の IndexedDB 復元
@@ -527,13 +528,13 @@ URL 正規化、危険・不正 URL 拒否、タグ正規化、タイトル生�
 
 | ファイル | 生サイズ |
 | --- | ---: |
-| `assets/index-*.js`（アプリ + Svelte + Yjs + QR + 同期/招待/バックアップ/プライバシー/設定/共有/QR/カラーピッカー/多言語/共有ターゲット） | 342,294 B |
+| `assets/index-*.js`（アプリ + Svelte + Yjs + QR + 同期/招待/バックアップ/プライバシー/設定/共有/QR/カラーピッカー/多言語/共有ターゲット） | 343,683 B |
 | `assets/neonmark_core_bg-*.wasm`（Rust コア、wasm-opt -Oz 済み） | 166,332 B |
-| **JS + Wasm 合計** | **508,626 B** |
-| Service Worker（カスタム `sw.js`、共有ターゲット処理・precacheマニフェスト込み） | 2,705 B |
-| **SW 込み合計** | **511,331 B** |
+| **JS + Wasm 合計** | **510,015 B** |
+| Service Worker（カスタム `sw.js`、共有ターゲット処理・precacheマニフェスト込み） | 2,851 B |
+| **SW 込み合計** | **512,866 B** |
 
-> Workbox ランタイム（約 17 KB）を廃止し、`vite-plugin-pwa` の `injectManifest` で自作の最小 Service Worker（`src/sw.js`）に precache マニフェストを注入しています。precache は重複を除いた 14 エントリ（日英の翻訳JSONを含む）。予算上限まで残り 8,669 B のため、機能追加時は必ず Budget チェックを確認してください。
+> Workbox ランタイム（約 17 KB）を廃止し、`vite-plugin-pwa` の `injectManifest` で自作の最小 Service Worker（`src/sw.js`）に precache マニフェストを注入しています。precache は重複を除いた 14 エントリ（日英の翻訳JSONを含む）。予算上限まで残り 7,134 B のため、機能追加時は必ず Budget チェックを確認してください。
 
 ---
 
@@ -594,7 +595,7 @@ babel-nest/
 │   ├── build-extension-client.sh # Android拡張クライアントAPK・検証情報・SHA-256生成
 │   └── optimize-wasm.mjs         # wasm-opt -Oz
 ├── tests/
-│   ├── e2e.mjs                 # wrangler dev を自動起動する E2E（62 チェック）
+│   ├── e2e.mjs                 # wrangler dev を自動起動する E2E（63 チェック）
 │   └── sync-worker.test.mjs    # Worker / Durable Object / 短縮URL テスト（12 テスト）
 ├── shortener.config.js         # 短縮URL上級オプション設定（既定無効、独自ドメイン限定、instance_id）
 ├── wrangler.jsonc              # Worker + Static Assets + DO + KV + observability 設定

@@ -79,6 +79,7 @@ BABEL NEST は、ブラウザのタブを開きっぱなしにせず、あとで
 - **ブラウザ拡張（Firefox 140+）**: [`releases/babel-nest-extension-firefox-1.7.0.zip`](releases/babel-nest-extension-firefox-1.7.0.zip)
 - **Android クライアント**: [`releases/babel-nest-client-2.5.0.apk`](releases/babel-nest-client-2.5.0.apk)
 - アプリの設定画面からもダウンロードできます
+- iOS向けの拡張クライアントは非対応です。PWAとしてホーム画面に追加して利用できます
 
 ### 拡張機能の入れ方
 

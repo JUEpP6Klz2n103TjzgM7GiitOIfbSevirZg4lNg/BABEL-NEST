@@ -38,15 +38,15 @@
 - 同期データは端末内でE2EE（AES-GCM）されてから保存されます
 - 同期キー・バックアップのパスワード・リリース署名鍵はリポジトリに含まれません
 - 外部フォント・CDN・広告・トラッカーは使用していません
-- 詳細は [`SECURITY.md`](SECURITY.md) およびREADMEを参照してください
+- 詳細は [`SECURITY.md`](SECURITY.md) および [`docs/TECHNICAL.md`](docs/TECHNICAL.md) を参照してください
 
 ## 検証
 
 - `npm run check`: 0 errors / 0 warnings
 - Worker / Durable Objectテスト: 12 passed
-- E2E: 62 checks passed
+- E2E: 63 checks passed
 - `npm audit`: 0 vulnerabilities
-- バンドル: 511,331 B / 520,000 B（JS + Wasm + Service Worker）
+- バンドル: 512,866 B / 520,000 B（JS + Wasm + Service Worker）
 
 ## クレジット
 

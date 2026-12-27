@@ -344,5 +344,9 @@
   "k345": "Press again to remove passkey",
   "k346": "Remove passkey",
   "k347": "Encrypted backup",
-  "k348": "Plain backup"
+  "k348": "Plain backup",
+  "k349": "Paste from clipboard",
+  "k350": "Could not read the clipboard.",
+  "k351": "No URL found on the clipboard.",
+  "k352": "iPhone / iPad: use Share → Add to Home Screen to install."
 }

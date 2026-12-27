@@ -476,6 +476,10 @@
           </button>
           <span class="hint">{t('k165')}</span>
         </div>
+      {:else if app.isIOS && !app.standalone}
+        <div class="install-row">
+          <span class="hint" data-testid="ios-install-guide">{t('k352')}</span>
+        </div>
       {/if}
       <!-- Appearance -->
       <section class="settings-section" aria-labelledby="settings-appearance">

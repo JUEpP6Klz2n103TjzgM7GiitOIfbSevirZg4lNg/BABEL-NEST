@@ -40,10 +40,31 @@ function notFound() {
 
 function sameOriginCaller(request, url) {
   const origin = request.headers.get('Origin');
-  if (origin && origin !== url.origin) return false;
   const site = request.headers.get('Sec-Fetch-Site');
-  if (site && site !== 'same-origin' && site !== 'none') return false;
-  return true;
+  if (origin && origin !== url.origin) return false;
+  if (site && site !== 'same-origin') return false;
+  // Non-browser callers omit both headers; never treat their absence as same-origin.
+  return origin === url.origin || site === 'same-origin';
+}
+
+async function hashToken(token) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)));
+  let out = '';
+  for (const byte of bytes) out += byte.toString(16).padStart(2, '0');
+  return out;
+}
+
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function generateDeleteToken() {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 function validCode(code) {
@@ -89,6 +110,10 @@ function storageKey(instanceId, code) {
   return `s:${instanceId}:${code}`;
 }
 
+function deleteTokenKey(instanceId, code) {
+  return `sd:${instanceId}:${code}`;
+}
+
 export function isShortenerPath(pathname) {
   return PATH_RE.test(pathname);
 }
@@ -131,8 +156,10 @@ export async function handleShortener(request, env) {
         const key = storageKey(expectedInstance, candidate);
         const existing = await kv.get(key);
         if (existing === null || existing === undefined) {
+          const deleteToken = generateDeleteToken();
           await kv.put(key, target);
-          return json({ short: `/${expectedInstance}/s/${candidate}` }, 200);
+          await kv.put(deleteTokenKey(expectedInstance, candidate), await hashToken(deleteToken));
+          return json({ short: `/${expectedInstance}/s/${candidate}`, deleteToken }, 200);
         }
       }
       return json({ error: 'code_unavailable' }, 503);
@@ -151,7 +178,16 @@ export async function handleShortener(request, env) {
 
     if (request.method === 'DELETE') {
       if (!sameOriginCaller(request, url)) return json({ error: 'forbidden' }, 403);
-      await kv.delete(storageKey(expectedInstance, code));
+      // Deleting requires the per-link token issued at creation. Missing, wrong or
+      // legacy links still return 204 so the endpoint does not reveal which codes exist.
+      const token = request.headers.get('x-delete-token') ?? '';
+      if (/^[0-9a-f]{48}$/.test(token)) {
+        const expected = await kv.get(deleteTokenKey(expectedInstance, code));
+        if (typeof expected === 'string' && safeEqual(await hashToken(token), expected)) {
+          await kv.delete(deleteTokenKey(expectedInstance, code));
+          await kv.delete(storageKey(expectedInstance, code));
+        }
+      }
       return empty(204);
     }
 
