@@ -44,9 +44,9 @@
 
 - `npm run check`: 0 errors / 0 warnings
 - Worker / Durable Objectテスト: 12 passed
-- E2E: 63 checks passed
+- E2E: 64 checks passed
 - `npm audit`: 0 vulnerabilities
-- バンドル: 512,866 B / 520,000 B（JS + Wasm + Service Worker）
+- バンドル: 513,288 B / 520,000 B（JS + Wasm + Service Worker）
 
 ## クレジット
 

@@ -29,7 +29,7 @@ export interface NeonmarkBackup {
 
 export interface EncryptedBackup {
   format: 'neonmark-encrypted-backup';
-  version: 1;
+  version: 1 | 2;
   kdf: 'PBKDF2-SHA256';
   iterations: number;
   salt: string;
@@ -43,7 +43,7 @@ export interface BrowserBookmark {
   tags: string[];
 }
 
-const BACKUP_ITERATIONS = 210_000;
+const BACKUP_ITERATIONS = 600_000;
 const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 
 function bs(data: Uint8Array): BufferSource {
@@ -105,12 +105,19 @@ export function generateBackupPassword(): string {
   return raw.match(/.{1,4}/g)?.join('-') ?? raw;
 }
 
+function backupAad(version: 1 | 2, kdf: string, iterations: number, salt: string, iv: string): Uint8Array {
+  return new TextEncoder().encode(`neonmark-encrypted-backup:${version}:${kdf}:${iterations}:${salt}:${iv}`);
+}
+
 export async function encryptBackupData(
   data: NeonmarkBackup,
   password: string,
 ): Promise<EncryptedBackup> {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
+  const version = 2 as const;
+  const saltText = b64url(salt);
+  const ivText = b64url(iv);
   const material = await crypto.subtle.importKey(
     'raw',
     bs(new TextEncoder().encode(password)),
@@ -127,18 +134,22 @@ export async function encryptBackupData(
   );
   const cipher = new Uint8Array(
     await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv: bs(iv) },
+      {
+        name: 'AES-GCM',
+        iv: bs(iv),
+        additionalData: bs(backupAad(version, 'PBKDF2-SHA256', BACKUP_ITERATIONS, saltText, ivText)),
+      },
       key,
       bs(new TextEncoder().encode(JSON.stringify(data))),
     ),
   );
   return {
     format: 'neonmark-encrypted-backup',
-    version: 1,
+    version,
     kdf: 'PBKDF2-SHA256',
     iterations: BACKUP_ITERATIONS,
-    salt: b64url(salt),
-    iv: b64url(iv),
+    salt: saltText,
+    iv: ivText,
     ciphertext: b64url(cipher),
   };
 }
@@ -148,10 +159,17 @@ export async function decryptBackupData(
   password: string,
 ): Promise<NeonmarkBackup> {
   try {
+    if (
+      envelope.format !== 'neonmark-encrypted-backup' ||
+      envelope.kdf !== 'PBKDF2-SHA256' ||
+      (envelope.version !== 1 && envelope.version !== 2)
+    ) {
+      throw new Error('BAD_ENVELOPE');
+    }
     const salt = fromB64url(envelope.salt);
     const iv = fromB64url(envelope.iv);
     const cipher = fromB64url(envelope.ciphertext);
-    if (iv.byteLength !== 12 || cipher.byteLength < 16) throw new Error('BAD_ENVELOPE');
+    if (salt.byteLength < 8 || iv.byteLength !== 12 || cipher.byteLength < 16) throw new Error('BAD_ENVELOPE');
     const iterations =
       Number.isInteger(envelope.iterations) && envelope.iterations >= 10_000 && envelope.iterations <= 2_000_000
         ? envelope.iterations
@@ -170,11 +188,13 @@ export async function decryptBackupData(
       false,
       ['decrypt'],
     );
-    const plain = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: bs(iv) },
-      key,
-      bs(cipher),
-    );
+    const decryptParams: AesGcmParams = { name: 'AES-GCM', iv: bs(iv) };
+    if (envelope.version === 2) {
+      decryptParams.additionalData = bs(
+        backupAad(2, 'PBKDF2-SHA256', iterations, envelope.salt, envelope.iv),
+      );
+    }
+    const plain = await crypto.subtle.decrypt(decryptParams, key, bs(cipher));
     const parsed = JSON.parse(new TextDecoder().decode(plain)) as unknown;
     return normalizeBackupData(parsed);
   } catch {
@@ -251,7 +271,8 @@ export function parseBackupJson(text: string): NeonmarkBackup | EncryptedBackup 
   const obj = parsed as Record<string, unknown>;
   if (obj.format === 'neonmark-encrypted-backup') {
     if (
-      obj.version !== 1 ||
+      (obj.version !== 1 && obj.version !== 2) ||
+      obj.kdf !== 'PBKDF2-SHA256' ||
       typeof obj.salt !== 'string' ||
       typeof obj.iv !== 'string' ||
       typeof obj.ciphertext !== 'string' ||

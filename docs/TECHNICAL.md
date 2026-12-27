@@ -47,7 +47,7 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 - 同期方式: 同期キーを共有した端末同士が、Cloudflare 上の暗号化更新ログを介してリアルタイム同期。新規端末は**使い捨ての招待リンク＋6 桁 OTP**で参加
 - 起動（ローカル Worker）: `npm run build:web && npm run cf:dev` → `http://localhost:8788`
 - デプロイ: `npm run deploy`（`build:web` → `wrangler deploy`）
-- 検証: `npm run test:core`（Rust 14）／ `npm run test:worker`（Worker / Durable Object / 短縮URL 12）／ `npm run test:e2e`（Playwright 63）
+- 検証: `npm run test:core`（Rust 14）／ `npm run test:worker`（Worker / Durable Object / 短縮URL 12）／ `npm run test:e2e`（Playwright 64）
 
 > **TURN / STUN / WebRTC は同期経路に使用していません。** 同期は Cloudflare Durable Object を介した E2EE のロングポーリングで行います。
 
@@ -266,7 +266,7 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 - ブックマーク・リーディングの追加フォームに `[ 非表示（プライベート） ]` と `自動消去`（なし / 1分 / 5分 / 30分 / 1時間 / 6時間 / 24時間 / 7日 / 30日）。各行の `[ HIDE ]` / `[ UNHIDE ]` でも切替可能。
 - 非表示アイテムは通常一覧・統計・タグ候補・検索対象から除外。一覧の `[ 非表示を表示 ]` でプライベートビューに切替。タブを離れる・画面を隠す・ページを離れると再ロック。
 - 保護は任意:
-  - パスワード: PBKDF2-SHA256 210,000 回で salt 付きハッシュを localStorage に保存。解除時に照合。
+  - パスワード: PBKDF2-SHA256 600,000 回で salt 付きハッシュを localStorage に保存（旧設定の iterations で検証し後方互換）。8 文字以上。解除時に照合。
   - パスキー: WebAuthn platform authenticator を `navigator.credentials.create/get` で登録・解除（対応端末のみ、任意）。パスワードと併用も可。
 - 自動消去は通常表示のアイテムにも適用。1 秒間隔の期限チェックで Rust コアの削除 Op を発行し、同期相手にもトゥームストーンとして伝播します。
 - 追加したメタ情報は `Y.Map("meta")` に保存され、E2EE 同期で他端末にも共有されます。
@@ -276,7 +276,7 @@ PRIVATE VAULT / BACKUP / BROWSER MIGRATION / SHORT LINKS / THEMES
 - 設定画面（ヘッダーの `[ SET ]` またはサイドバー `[ 設定 / バックアップ / 移行 ]`）から実行。
 - **BABEL NEST バックアップ**: ブックマーク・リーディング（タグ、非表示、期限、完了状態を含む）を JSON で書き出し。
   - 平文: `format: "neonmark-backup"` の JSON。
-  - 暗号化: `format: "neonmark-encrypted-backup"`。PBKDF2-SHA256 210,000 回（salt 16 バイト）→ AES-GCM 256（IV 12 バイト）。パスワードは **自動生成**（`XXXX-XXXX-XXXX-XXXX-XXXX` の 20 文字）または **任意設定**（6 文字以上）。
+  - 暗号化: `format: "neonmark-encrypted-backup"`。PBKDF2-SHA256 600,000 回（salt 16 バイト）→ AES-GCM 256（IV 12 バイト、v2 は封筒ヘッダーを AAD に含む）。パスワードは **自動生成**（`XXXX-XXXX-XXXX-XXXX-XXXX` の 20 文字）または **任意設定**（8 文字以上）。v1 バックアップも復号可能。
   - 読み込み時は既存 URL と重複しないアイテムだけ追加。期限切れはスキップ。暗号化バックアップはパスワードを入力して復号。
 - **ブラウザ移行**:
   - ブラウザから: Chrome / Firefox / Edge / Safari などが書き出す Netscape Bookmark HTML を読み込み、HTTP(S) の URL をブックマークとして追加（`TAGS` 属性も取り込み、`javascript:` 等は拒否）。
@@ -351,7 +351,7 @@ dev.neonmark.client
 - **ワンタイム招待のブルートフォース対策**: 6 桁 OTP は 5 回失敗で招待を削除し 429。失敗回数は Durable Object に永続化。招待の有効期限は最短 30 秒〜最長 24 時間。グループごとに有効な招待は 1 件で、再発行すると旧招待は無効。
 - **非表示・プライバシー保護の範囲**: 非表示アイテムは通常一覧・統計・タグ候補・検索対象から除外され、パスワード / パスキー（WebAuthn・任意）でプライベートビューをロックできます。ただしパスワード / パスキーは**アプリ UI のロック**であり、IndexedDB / localStorage の保存内容やサーバー上の暗号文ログを追加で暗号化するものではありません。非表示・期限切れアイテムの履歴は CRDT のトゥームストーン、サーバー上の暗号化ログ、書き出し済みバックアップに残り得ます。真の消去が必要な場合は新しい同期グループへの移行とバックアップの破棄を行ってください。
 - **ローカルデータ**: IndexedDB の内容はアプリ独自の暗号化をしていません（ブラウザ / OS の保護に依存）。同期キーも含め、端末のサイトデータ消去で失われます。
-- **バックアップの注意**: 平文バックアップは非表示アイテムも含みます。暗号化バックアップの自動生成パスワードは書き出し時に一度だけ表示され、紛失すると復号できません。任意パスワードは 6 文字以上。
+- **バックアップの注意**: 平文バックアップは非表示アイテムも含みます。暗号化バックアップの自動生成パスワードは書き出し時に一度だけ表示され、紛失すると復号できません。任意パスワードは 8 文字以上。
 - **カメラ**: `getUserMedia` は QR スキャン画面のみ。映像は端末内の `decodeQR` にのみ使い、保存・送信しません。成功・離脱時にトラックを停止。
 - **外部リソースなし**: アナリティクス、広告、CDN、外部フォント、トラッカーなし。Wasm・QR ライブラリは同梱。
 - **依存関係の監査**: `npm audit` は 0 vulnerabilities（prod / dev とも）。開発時依存の推移依存は `package.json` の `overrides` で修正版（`glob@15.0.14` / `minimatch@11.0.27` / `tar@8.2.1`）に固定し、ビルド・Workerテスト・E2Eを通過済み。
@@ -417,7 +417,7 @@ npm run deploy:only  # ビルド済み dist をそのまま wrangler deploy
 npm run check        # svelte-check
 npm run test:core    # Rust ユニットテスト 14 件
 npm run test:worker  # Worker / Durable Object / 短縮URL テスト 12 件（node --test）
-npm run test:e2e     # wrangler dev を自動起動して E2E 63 チェック
+npm run test:e2e     # wrangler dev を自動起動して E2E 64 チェック
 ```
 
 初回のみ E2E 用ブラウザを導入してください。
@@ -483,7 +483,7 @@ URL 正規化、危険・不正 URL 拒否、タグ正規化、タイトル生�
 - 認証付き `DELETE /api/sync/:groupId` がグループの暗号文・招待・seq を全削除し、誤 token は 404、GET は 405 になること
 - 短縮URL: 既定で無効（workers.dev / 非一致ホストでは404・KV書き込みなし）、独自ドメイン設定時のみ有効、`wrangler.jsonc` の observability / KV 設定、インスタンスID解決、11文字コードの文字種、POST→KV保存→GET 302（プライバシーヘッダー）→DELETE で失効、危険URL・クロスオリジン書き込み・不正メソッド/パスの拒否、Static Assets へフォールバックしないこと
 
-### E2E: `npm run test:e2e` → 63 checks passed
+### E2E: `npm run test:e2e` → 64 checks passed
 
 - **Budget**: 下記「バンドルサイズ」参照。JS + Wasm、SW ランタイム込みの両方で 520,000 B 以下を検証
 - **Phase 1**: 入力エラー、正規化、検索/タグ/並び替え、編集（成功・失敗・Escape）、2 段階削除、リーディングリストの追加・重複防止・完了・再オープン・削除、リロード後の IndexedDB 復元
@@ -528,13 +528,13 @@ URL 正規化、危険・不正 URL 拒否、タグ正規化、タイトル生�
 
 | ファイル | 生サイズ |
 | --- | ---: |
-| `assets/index-*.js`（アプリ + Svelte + Yjs + QR + 同期/招待/バックアップ/プライバシー/設定/共有/QR/カラーピッカー/多言語/共有ターゲット） | 343,683 B |
+| `assets/index-*.js`（アプリ + Svelte + Yjs + QR + 同期/招待/バックアップ/プライバシー/設定/共有/QR/カラーピッカー/多言語/共有ターゲット） | 344,105 B |
 | `assets/neonmark_core_bg-*.wasm`（Rust コア、wasm-opt -Oz 済み） | 166,332 B |
-| **JS + Wasm 合計** | **510,015 B** |
+| **JS + Wasm 合計** | **510,437 B** |
 | Service Worker（カスタム `sw.js`、共有ターゲット処理・precacheマニフェスト込み） | 2,851 B |
-| **SW 込み合計** | **512,866 B** |
+| **SW 込み合計** | **513,288 B** |
 
-> Workbox ランタイム（約 17 KB）を廃止し、`vite-plugin-pwa` の `injectManifest` で自作の最小 Service Worker（`src/sw.js`）に precache マニフェストを注入しています。precache は重複を除いた 14 エントリ（日英の翻訳JSONを含む）。予算上限まで残り 7,134 B のため、機能追加時は必ず Budget チェックを確認してください。
+> Workbox ランタイム（約 17 KB）を廃止し、`vite-plugin-pwa` の `injectManifest` で自作の最小 Service Worker（`src/sw.js`）に precache マニフェストを注入しています。precache は重複を除いた 14 エントリ（日英の翻訳JSONを含む）。予算上限まで残り 6,712 B のため、機能追加時は必ず Budget チェックを確認してください。
 
 ---
 
@@ -595,7 +595,7 @@ babel-nest/
 │   ├── build-extension-client.sh # Android拡張クライアントAPK・検証情報・SHA-256生成
 │   └── optimize-wasm.mjs         # wasm-opt -Oz
 ├── tests/
-│   ├── e2e.mjs                 # wrangler dev を自動起動する E2E（63 チェック）
+│   ├── e2e.mjs                 # wrangler dev を自動起動する E2E（64 チェック）
 │   └── sync-worker.test.mjs    # Worker / Durable Object / 短縮URL テスト（12 テスト）
 ├── shortener.config.js         # 短縮URL上級オプション設定（既定無効、独自ドメイン限定、instance_id）
 ├── wrangler.jsonc              # Worker + Static Assets + DO + KV + observability 設定

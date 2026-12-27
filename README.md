@@ -101,17 +101,24 @@ BABEL NEST は、ブラウザのタブを開きっぱなしにせず、あとで
 ```bash
 npm install
 npm run build:web
-npm run cf:dev   # http://127.0.0.1:8788
+npm run cf:dev       # Cloudflare Workers 相当をローカル起動（http://127.0.0.1:8788）
+npm run start        # standalone Node サーバー（Node 22、SQLite）
 npm run test:core
 npm run test:worker
-npm run test:e2e
+npm run test:server
+npm run test:extensions
+npm run test:e2e      # 64 checks（バンドル予算チェック込み）
+npm run release:check
 ```
 
-設計、同期の仕組み、検証結果、既知の制約といった詳しい情報は [docs/TECHNICAL.md](docs/TECHNICAL.md) にあります。
+Cloudflare を使わずに Docker や Node サーバーで動かす手順は [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) にまとめています。
 
 - [docs/TECHNICAL.md](docs/TECHNICAL.md) — 技術詳細（旧 README）
-- [SECURITY.md](SECURITY.md) — セキュリティとプライバシー
-- [RELEASE_NOTES.md](RELEASE_NOTES.md) — リリースノート
+- [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) — 自己ホスト（Cloudflare / Docker / Node）
+- [docs/API.md](docs/API.md) — 同期 API・短縮URL・ディープリンク仕様
+- [docs/EXTENSIONS.md](docs/EXTENSIONS.md) — 拡張機能の権限とデータの扱い
+- [SECURITY.md](SECURITY.md) — セキュリティと脆弱性報告
+- [CHANGELOG.md](CHANGELOG.md) / [RELEASE_NOTES.md](RELEASE_NOTES.md) — 変更履歴とリリース情報
 - [themes/README.md](themes/README.md) — アーカイブしたテーマのデザイン資産
 - [extension/README.md](extension/README.md) / [extension-firefox/README.md](extension-firefox/README.md) — 拡張機能
 

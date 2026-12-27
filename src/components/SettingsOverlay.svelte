@@ -128,7 +128,7 @@
         backupMessage = t('k227', { name });
       } else {
         const password = passwordMode === 'auto' ? generateBackupPassword() : customPassword;
-        if (passwordMode === 'custom' && password.length < 6) {
+        if (passwordMode === 'custom' && password.length < 8) {
           backupError = t('k12');
           return;
         }

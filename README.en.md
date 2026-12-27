@@ -101,17 +101,24 @@ Both extensions let you switch between Japanese and English under **Connection s
 ```bash
 npm install
 npm run build:web
-npm run cf:dev   # http://127.0.0.1:8788
+npm run cf:dev       # Cloudflare Workers-compatible local dev (http://127.0.0.1:8788)
+npm run start        # standalone Node server (Node 22, SQLite)
 npm run test:core
 npm run test:worker
-npm run test:e2e
+npm run test:server
+npm run test:extensions
+npm run test:e2e      # 64 checks incl. bundle budget
+npm run release:check
 ```
 
-Architecture, sync internals, verification results and known limitations are documented in [docs/TECHNICAL.md](docs/TECHNICAL.md) (Japanese).
+See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) (Japanese) for running without Cloudflare, including Docker and the standalone Node server.
 
-- [docs/TECHNICAL.md](docs/TECHNICAL.md) — technical details (former long-form README)
-- [SECURITY.md](SECURITY.md) — security and privacy
-- [RELEASE_NOTES.md](RELEASE_NOTES.md) — release notes (Japanese)
+- [docs/TECHNICAL.md](docs/TECHNICAL.md) — technical details (former long-form README, Japanese)
+- [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) — self-hosting (Cloudflare / Docker / Node)
+- [docs/API.md](docs/API.md) — sync API, shortener and deep links
+- [docs/EXTENSIONS.md](docs/EXTENSIONS.md) — extension permissions and data handling
+- [SECURITY.md](SECURITY.md) — security and vulnerability reporting
+- [CHANGELOG.md](CHANGELOG.md) / [RELEASE_NOTES.md](RELEASE_NOTES.md) — changelog and release notes
 - [themes/README.md](themes/README.md) — archived theme design assets
 - [extension/README.md](extension/README.md) / [extension-firefox/README.md](extension-firefox/README.md) — extensions
 

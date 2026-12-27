@@ -25,9 +25,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm run release:check
       - run: npm run build:web
       - run: npm run test:worker
+      - run: npm run test:server
       - run: npx playwright install --with-deps chromium
+      - run: npm run test:extensions
       - run: npm run test:e2e
       - run: npm audit --audit-level=high
 

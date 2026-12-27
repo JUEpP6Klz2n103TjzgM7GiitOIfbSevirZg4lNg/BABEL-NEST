@@ -25,7 +25,7 @@ const DEVICE_KEY = 'neonmark.device-id';
 const OP_PREFIX = 'op:';
 const SETTINGS_KEY = 'neonmark.settings.v1';
 const PRIVACY_KEY = 'neonmark.privacy.v1';
-const PBKDF2_ITERATIONS = 210_000;
+const PBKDF2_ITERATIONS = 600_000;
 const DEFAULT_ACCENT = '#8ab4f8';
 
 export type SwStatus = 'dev' | 'registering' | 'ready' | 'error';
@@ -850,7 +850,7 @@ export class AppStore {
       this.savePrivacyConfig();
       return true;
     }
-    if (password.length < 4) return false;
+    if (password.length < 8) return false;
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const hash = await pbkdf2Hash(password, salt, PBKDF2_ITERATIONS);
     this.privateConfig = {

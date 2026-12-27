@@ -1229,6 +1229,57 @@ function writeJsonFile(name, value) {
   return filePath;
 }
 
+function b64urlBytes(bytes) {
+  return Buffer.from(bytes).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+/** Build a legacy v1 encrypted backup (210k iterations, no AAD) to verify backwards compatibility. */
+async function makeLegacyV1Backup() {
+  const data = {
+    format: 'neonmark-backup',
+    version: 1,
+    exportedAt: Date.now(),
+    bookmarks: [
+      {
+        url: 'https://legacy.example/v1-backup',
+        title: 'Legacy V1 Backup',
+        tags: ['legacy'],
+        createdAt: Date.now(),
+        hidden: false,
+      },
+    ],
+    reading: [],
+  };
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const material = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode('legacy-pass-123'),
+    'PBKDF2',
+    false,
+    ['deriveKey'],
+  );
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 210_000 },
+    material,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt'],
+  );
+  const cipher = new Uint8Array(
+    await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(data))),
+  );
+  return {
+    format: 'neonmark-encrypted-backup',
+    version: 1,
+    kdf: 'PBKDF2-SHA256',
+    iterations: 210_000,
+    salt: b64urlBytes(salt),
+    iv: b64urlBytes(iv),
+    ciphertext: b64urlBytes(cipher),
+  };
+}
+
 async function testPhase4(browser) {
   log('\n[4/5] Phase 4 — settings, privacy, reading tags, backup and browser migration');
   const errors = [];
@@ -1758,6 +1809,8 @@ async function testPhase4(browser) {
     const autoEnvelope = JSON.parse(readFileSync(autoPath, 'utf8'));
     assertEqual(autoEnvelope.format, 'neonmark-encrypted-backup', 'encrypted backup format marker');
     assertEqual(autoEnvelope.kdf, 'PBKDF2-SHA256', 'encrypted backup uses PBKDF2-SHA256');
+    assertEqual(autoEnvelope.version, 2, 'encrypted backup uses the v2 authenticated envelope');
+    assert(autoEnvelope.iterations >= 600_000, 'encrypted backup uses 600k+ PBKDF2 iterations');
     assert(autoEnvelope.iterations >= 100_000, 'encrypted backup uses a high PBKDF2 iteration count');
     assert(typeof autoEnvelope.ciphertext === 'string' && autoEnvelope.ciphertext.length > 100, 'encrypted backup has ciphertext');
     const autoRaw = JSON.stringify(autoEnvelope);
@@ -1875,6 +1928,25 @@ async function testPhase4(browser) {
     assert((await bookmarkTitles(customPage))[0].includes('Backup Plain'), 'custom-password encrypted backup decrypts with the chosen password');
     ok('custom-password encrypted backup decrypts with that password');
     await customCtx.close();
+
+    // Legacy v1 encrypted backup (no AAD) still decrypts after the v2 KDF/AAD upgrade.
+    const legacyPath = writeJsonFile('legacy-v1-encrypted-backup.json', await makeLegacyV1Backup());
+    const legacyCtx = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
+    const legacyPage = await legacyCtx.newPage();
+    trackPage(legacyPage, 'backup-legacy-restore', errors);
+    await boot(legacyPage);
+    await legacyPage.click('[data-testid="open-settings"]');
+    await legacyPage.setInputFiles('[data-testid="backup-import-file"]', legacyPath);
+    await legacyPage.fill('[data-testid="backup-import-password"]', 'legacy-pass-123');
+    await legacyPage.click('[data-testid="backup-import-run"]');
+    await legacyPage.waitForFunction(() =>
+      document.querySelector('[data-testid="import-message"]')?.textContent?.includes('ブックマーク 1 件'),
+    );
+    await legacyPage.click('[data-testid="settings-close"]');
+    await legacyPage.waitForFunction(() => document.querySelectorAll('[data-testid="bookmark-item"]').length === 1);
+    assert((await bookmarkTitles(legacyPage))[0].includes('Legacy V1 Backup'), 'legacy v1 encrypted backup restores');
+    ok('legacy v1 encrypted backups remain restorable after v2 AAD/KDF upgrade');
+    await legacyCtx.close();
   }
 
   // 4.5 Share URLs from both libraries (short links are custom-domain opt-in)

@@ -11,6 +11,7 @@
     "build": "npm run build:wasm && vite build",
     "build:web": "vite build",
     "preview": "vite preview --host 0.0.0.0",
+    "start": "node server/index.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test:core": "cargo test --manifest-path core/Cargo.toml",
     "test:e2e": "node tests/e2e.mjs",
@@ -18,7 +19,10 @@
     "deploy": "npm run build:web && wrangler deploy",
     "optimize:wasm": "node scripts/optimize-wasm.mjs",
     "deploy:only": "wrangler deploy",
-    "test:worker": "node --test tests/sync-worker.test.mjs"
+    "test:worker": "node --test tests/sync-worker.test.mjs",
+    "test:server": "node --test tests/standalone-server.test.mjs",
+    "test:extensions": "node --test tests/extension-popup.test.mjs",
+    "release:check": "node scripts/check-release.mjs"
   },
   "dependencies": {
     "idb": "^8.0.4",

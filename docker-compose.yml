@@ -1,0 +1,17 @@
+services:
+  babel-nest:
+    build: .
+    image: babel-nest:local
+    restart: unless-stopped
+    ports:
+      - "8788:8788"
+    environment:
+      # Set this to the exact https:// origin users open in the browser when
+      # running behind a reverse proxy (required for Origin checks).
+      PUBLIC_ORIGIN: http://localhost:8788
+      DATA_DIR: /data
+    volumes:
+      - babel-nest-data:/data
+
+volumes:
+  babel-nest-data:
