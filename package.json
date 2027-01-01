@@ -26,7 +26,7 @@
   },
   "dependencies": {
     "idb": "^8.0.4",
-    "qr": "^0.7.2",
+    "qr": "^0.7.3",
     "yjs": "^13.6.33"
   },
   "devDependencies": {
