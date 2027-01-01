@@ -31,13 +31,13 @@
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "@wasm-opt/linux-x64": "^2.0.1",
     "playwright": "^1.66.1",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
-    "typescript": "~5.9.3",
-    "vite": "^8.4.5",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
     "wasm-opt": "^2.0.1",
     "wrangler": "^4.177.0"
